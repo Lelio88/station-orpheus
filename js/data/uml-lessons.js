@@ -20,7 +20,8 @@
   const pair = (a, b, edge, opts) => {
     const o = opts || {};
     return {
-      classes: [box('A', a, 10, o.vertical ? 140 : 10, o.aAttrs, o.aMeth, o.aKind), box('B', b, o.vertical ? 10 : 290, 10, o.bAttrs, o.bMeth, o.bKind)],
+      // o.bx : décaler B quand A est élargie par un long membre (sinon les boîtes se chevauchent).
+      classes: [box('A', a, 10, o.vertical ? 140 : 10, o.aAttrs, o.aMeth, o.aKind), box('B', b, o.vertical ? 10 : (o.bx || 290), 10, o.bAttrs, o.bMeth, o.bKind)],
       edges: [{ from: 'A', to: 'B', ...edge }],
     };
   };
@@ -78,7 +79,7 @@
     },
     {
       id: 'dependance', group: 'Les relations', title: 'Dépendance',
-      d: pair('Voiture', 'Date', { kind: 'dep' }, { aMeth: ['+ changerConducteur(c : Personne, d : Date)'] }),
+      d: pair('Voiture', 'Date', { kind: 'dep' }, { aMeth: ['+ changerConducteur(c : Personne, d : Date)'], bx: 440 }),
       meaning: [
         '**Pointillé + flèche ouverte** (deux petits traits, pas de triangle) vers la classe utilisée.',
         'Utilisation **ponctuelle** : la classe apparaît comme paramètre ou variable locale d\'une méthode, **pas comme attribut**.',

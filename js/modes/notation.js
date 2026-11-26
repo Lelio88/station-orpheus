@@ -20,6 +20,24 @@
       callout('trap', 'Piège', e.trap));
   }
 
+  // Récapitulatif des relations : chaque ligne montre la flèche dessinée,
+  // avec le rôle de chaque extrémité (le losange côté tout, le triangle côté mère).
+  const RELATIONS = [
+    ['Dépendance', 'dep', 'classe', 'utilisée', 'pointillé', '« utilise ponctuellement » (paramètre)'],
+    ['Association', 'navig', 'classe', 'attribut', 'plein', '« a un » (attribut) ; flèche facultative'],
+    ['Agrégation', 'aggr', 'tout', 'partie', 'plein', 'partage possible, vies indépendantes'],
+    ['Composition', 'comp', 'tout', 'partie', 'plein', 'pas de partage, vies liées'],
+    ['Héritage', 'inherit', 'fille', 'mère', 'plein', '« est un » (extends)'],
+    ['Réalisation', 'realize', 'classe', 'interface', 'pointillé', '« implémente » (implements)'],
+  ];
+
+  function relationsTable() {
+    return h('div', { class: 'table-wrap' }, h('table', null,
+      h('thead', null, h('tr', null, ['Relation', 'Dessin', 'Trait', 'Sens'].map((c) => h('th', null, c)))),
+      h('tbody', null, RELATIONS.map(([name, kind, left, right, trait, sens]) => h('tr', null,
+        h('td', null, name), h('td', null, O.uml.glyph(kind, left, right)), h('td', null, trait), h('td', null, sens))))));
+  }
+
   function dictionary(mount) {
     const L = O.data.umlLessons;
     const groups = [...new Set(L.entries.map((e) => e.group))];
@@ -32,14 +50,7 @@
     groups.forEach((g) => {
       O.util.add(mount, h('h2', null, g));
       if (g === 'Les relations') {
-        O.util.add(mount, O.ui.table(['Relation', 'Trait', 'Extrémité', 'Sens'], [
-          ['Dépendance', 'pointillé', 'flèche ouverte >', '« utilise ponctuellement »'],
-          ['Association', 'plein', 'rien, ou flèche ouverte (navigabilité)', '« a un » (attribut)'],
-          ['Agrégation', 'plein', '◇ losange vide côté tout', 'partage possible, vies indépendantes'],
-          ['Composition', 'plein', '◆ losange plein côté tout', 'pas de partage, vies liées'],
-          ['Héritage', 'plein', '▷ triangle vide côté mère', '« est un »'],
-          ['Réalisation', 'pointillé', '▷ triangle vide côté interface', '« implémente »'],
-        ]));
+        O.util.add(mount, relationsTable());
       }
       L.entries.filter((e) => e.group === g).forEach((e) => O.util.add(mount, entryCard(e)));
     });

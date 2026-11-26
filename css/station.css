@@ -62,7 +62,7 @@ p { margin: 0; }
 a { color: var(--vega); }
 code, pre, .mono { font-family: var(--f-mono); }
 /* Pas de ligatures : « <= » ne doit jamais s'afficher « ≤ », qui n'existe pas en Java. */
-code, pre, .mono, textarea, .uml-wrap text { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+code, pre, .mono, textarea, .uml-wrap text, .uml-glyph text { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
 :focus-visible { outline: 2px solid var(--sodium); outline-offset: 2px; }
 ::selection { background: var(--sodium); color: var(--void); }
 

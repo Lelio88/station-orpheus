@@ -163,5 +163,26 @@
     return wrap;
   }
 
-  O.uml = { render };
+  /**
+   * Petit pictogramme d'une relation seule (sans boîtes), pour un tableau :
+   * « left ——tête—— right ». Les losanges se dessinent côté left (le tout),
+   * les flèches et triangles côté right, comme dans les diagrammes.
+   */
+  function glyph(kind, left, right) {
+    const LW = 68;
+    const LEN = 64;
+    const Y = 13;
+    const x1 = LW + 6;
+    const x2 = x1 + LEN;
+    const W = x2 + 6 + LW;
+    const svg = el('svg', { class: 'uml-glyph', viewBox: '0 0 ' + W + ' 26', width: W, height: 26, role: 'img', 'aria-label': left + ' vers ' + right });
+    const g = el('g');
+    svg.appendChild(g);
+    drawEdge(g, { from: 'a', to: 'b', kind }, { a: { x: x1, y: Y, w: 0, h: 0 }, b: { x: x2, y: Y, w: 0, h: 0 } });
+    svg.appendChild(el('text', { class: 'uml-label', x: x1 - 6, y: Y + 4, 'text-anchor': 'end' }, left));
+    svg.appendChild(el('text', { class: 'uml-label', x: x2 + 6, y: Y + 4, 'text-anchor': 'start' }, right));
+    return svg;
+  }
+
+  O.uml = { render, glyph };
 })(window);
