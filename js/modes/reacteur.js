@@ -3,7 +3,8 @@
  *
  * Deux modes :
  *  - Entraînement infini : cas générés au hasard dans un univers ; bouclier
- *    de 3 points, combo qui multiplie l'XP. Le tirage vise une répartition
+ *    de 3 points, combo qui multiplie l'XP, créatures de Rouille qui arrivent par
+ *    vagues (en vaincre une rend un point de bouclier). Le tirage vise une répartition
  *    réaliste des verdicts (beaucoup d'erreurs de compilation, comme au médian).
  *  - Dossiers : les cas des annales, en « combat de boss ».
  * Toutes les réponses viennent de verdict-engine.js : rien n'est codé en dur.
@@ -19,6 +20,10 @@
     { id: 'NullPointerException', label: 'Compile · NullPointerException' },
     { id: 'ok', label: 'Compile et s\'exécute' },
   ];
+
+  /** Points de vie d'une créature de l'entraînement, et noms qui défilent de vague en vague. */
+  const PV_VAGUE = 4;
+  const CREATURES = ['Rouille éclaireuse', 'Rongeuse de casts', 'Dévoreuse de super', 'Nuée de null', 'Mâchoire statique', 'Reine des interfaces'];
 
   function worldOf(u) { return typeof u === 'string' ? O.UNIVERSES[u] : u; }
   function cloneEnv(env) {
@@ -227,15 +232,18 @@
     let streakBest = 0;
     let count = 0;
     let good = 0;
+    let vague = 0;
+    const combat = O.arene.combat({ nom: CREATURES[0], plan: 'reactor', pv: PV_VAGUE, vies: shield });
+    O.son.ambiance('combat');
     const hud = h('div', { class: 'row between' });
     const stage = h('div', { class: 'arena' });
-    O.util.add(view, O.ui.pageHead('Réacteur · entraînement', 'Stabilise le cœur', 'Pour chaque ligne surlignée : compile-t-elle ? s\'exécute-t-elle ? qu\'affiche-t-elle ? Trois erreurs et le bouclier tombe.', 'reacteur'),
-      h('section', { class: 'panel' }, hud), stage);
+    O.util.add(view, O.ui.pageHead('Réacteur · entraînement', 'Stabilise le cœur', 'Pour chaque ligne surlignée : compile-t-elle ? s\'exécute-t-elle ? qu\'affiche-t-elle ? Trois erreurs et le bouclier tombe ; chaque créature vaincue t\'en rend un point.', 'reacteur'),
+      combat.el, hud, stage);
 
     function drawHud() {
       hud.innerHTML = '';
       O.util.add(hud, 
-        h('div', { class: 'row' }, h('span', { class: 'eyebrow' }, 'Bouclier'), h('div', { class: 'shield' }, [0, 1, 2].map((i) => h('i', { class: i < shield ? '' : 'lost' })))),
+        h('span', { class: 'eyebrow' }, 'Vague ' + (vague + 1)),
         h('span', { class: 'combo' }, 'Combo ×' + (1 + Math.floor(combo / 3))),
         h('span', { class: 'dim' }, good + ' / ' + count + ' justes'));
     }
@@ -255,30 +263,42 @@
       right.appendChild(questionPanel(item, codeEl, (r) => {
         count += 1;
         const ok = r.step1 && r.step2 !== false;
+        let tombee = false;
         if (ok) {
           good += 1;
           combo += 1;
           streakBest = Math.max(streakBest, combo);
           O.store.update((s) => { s.verdict.best = Math.max(s.verdict.best, combo); });
           O.store.gainXP((r.step2 ? 15 : 10) * (1 + Math.floor((combo - 1) / 3)), combo >= 3 ? 'Combo ×' + combo : 'Verdict juste');
+          tombee = combat.coup(combo >= 3 ? 'Combo ×' + combo : null);
         } else {
           combo = 0;
           shield -= 1;
+          combat.riposte();
           if (r.step1) O.store.gainXP(4, 'Verdict juste, affichage faux');
         }
         drawHud();
-        right.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: nextCase }, shield > 0 ? 'Ligne suivante' : 'Bilan')));
+        right.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => { if (tombee) suivante(); nextCase(); } }, tombee ? 'Créature suivante' : shield > 0 ? 'Ligne suivante' : 'Bilan')));
       }));
       O.util.add(stage, left, right);
     }
 
+    function suivante() {
+      vague += 1;
+      shield = Math.min(3, shield + 1);
+      O.store.gainXP(20, 'Créature vaincue');
+      combat.regle(shield);
+      combat.relever(CREATURES[vague % CREATURES.length], PV_VAGUE + Math.min(4, vague));
+    }
+
     function gameOver() {
+      combat.finir(false);
       stage.innerHTML = '';
       O.util.add(stage, h('section', { class: 'panel chamfer', style: { gridColumn: '1 / -1' } },
         h('span', { class: 'eyebrow' }, 'Bouclier tombé'),
         h('h2', null, good + ' verdict(s) juste(s) sur ' + count),
-        O.ui.vega(['Meilleur combo de la session : ' + streakBest + '.', 'Avant de relancer, relis l\'analyse des erreurs : la plupart viennent d\'une confusion entre type statique et type dynamique. Chapitre 07 des Archives si besoin.']),
-        h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => { shield = 3; combo = 0; count = 0; good = 0; nextCase(); } }, 'Relancer'),
+        O.ui.vega(['Créatures vaincues : ' + vague + '. Meilleur combo de la session : ' + streakBest + '.', 'Avant de relancer, relis l\'analyse des erreurs : la plupart viennent d\'une confusion entre type statique et type dynamique. Chapitre 07 des Archives si besoin.']),
+        h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => { shield = 3; combo = 0; count = 0; good = 0; vague = 0; combat.regle(shield); combat.relever(CREATURES[0], PV_VAGUE); nextCase(); } }, 'Relancer'),
           h('a', { class: 'btn ghost', href: '#codex--polymorphisme' }, 'Chapitre 07'))));
     }
     nextCase();
@@ -306,11 +326,11 @@
     let wins = 0;
     const seuil = (O.campaign && O.campaign.NEED) || 0.7;
     const cible = Math.ceil(results.length * seuil);
-    const hp = h('i', { style: { width: '100%' } });
+    const combat = O.arene.combat({ nom: d.boss, plan: 'reactor', pv: cible });
+    O.son.ambiance('combat');
     const stage = h('div', { class: 'arena' });
     O.util.add(view, O.ui.pageHead('Réacteur · dossier ' + d.id, d.title, d.src + '. ' + d.intro, 'reacteur'),
-      h('section', { class: 'panel boss' }, h('div', { class: 'row between' }, h('span', { class: 'eyebrow' }, 'Boss : ' + d.boss), h('span', { class: 'dim' }, d.cases.length + ' cas · ' + cible + ' verdicts justes pour le vaincre')), h('div', { class: 'boss-hp' }, hp)),
-      stage);
+      p(d.cases.length + ' cas · ' + cible + ' verdicts justes pour vaincre ' + d.boss + '.', 'dim'), combat.el, stage);
 
     function show() {
       stage.innerHTML = '';
@@ -324,8 +344,7 @@
       const right = h('section', { class: 'panel chamfer' }, h('h3', null, r.c.label));
       right.appendChild(questionPanel(item, codeEl, (ans) => {
         const ok = ans.step1 && ans.step2 !== false;
-        if (ok) wins += 1;
-        hp.style.width = O.util.pct(1 - Math.min(1, wins / cible)) + '%';
+        if (ok) { wins += 1; combat.coup(); } else combat.riposte();
         O.store.gainXP(ok ? 20 : 3, ok ? 'Coup porté au boss' : 'Cas étudié');
         right.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => { i += 1; show(); } }, i + 1 < results.length ? 'Cas suivant' : 'Bilan du dossier')));
       }));
@@ -335,6 +354,7 @@
 
     function finish() {
       const score = wins / results.length;
+      combat.finir(score >= seuil);
       const prev = O.store.state.verdict.dossiers[d.id] || 0;
       O.store.update((s) => { s.verdict.dossiers[d.id] = Math.max(prev, score); });
       if (score > prev) O.store.gainXP(Math.round(60 * (score - prev)), 'Record sur le dossier');

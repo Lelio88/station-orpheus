@@ -126,6 +126,7 @@
           h('input', { type: 'date', id: 'exam-date', value: s.examDate, onchange: (e) => O.store.update((st) => { st.examDate = e.target.value; }) })),
         h('label', { class: 'stack', for: 'cadet-name' }, h('span', null, 'Nom de cadet'),
           h('input', { type: 'text', id: 'cadet-name', value: s.name, maxlength: 30, onchange: (e) => O.store.update((st) => { st.name = e.target.value.trim(); }) })),
+        h('h3', null, 'Volume'), O.son.curseurs(),
         resetZone()));
   }
 

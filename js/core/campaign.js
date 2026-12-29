@@ -106,7 +106,7 @@
       if (won.length) {
         const scene = won[won.length - 1].scene;
         O.store.update((s) => { s.campaign.pending.push(scene); });
-        O.fx.sound.level();
+        O.arene.annonce(won.length > 1 ? won.length + ' missions accomplies' : 'Mission accomplie', won[won.length - 1].title);
         banner();
       } else if (m && m.hint && !m.discret) {
         const sc = safeScore(m);

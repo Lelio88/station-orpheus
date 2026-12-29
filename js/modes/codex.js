@@ -2,6 +2,9 @@
  * codex.js — Module « Archives » : lecture des chapitres de cours et
  * test de mémoire à la fin de chacun.
  *
+ * Le test est un combat : chaque bonne réponse efface un peu la Rouille qui ronge le chapitre ;
+ * elle tombe au seuil de réussite de la campagne.
+ *
  * Progression : lire un chapitre (bouton « assimilé ») et réussir son test.
  * L'XP du test n'est versée en entier que si le score bat le meilleur score,
  * pour récompenser le progrès plutôt que la répétition mécanique.
@@ -37,26 +40,31 @@
     let good = 0;
     let qs = O.util.shuffle(c.quiz);
     let rates = [];
+    let combat = null;
+    const zone = h('div', { class: 'stack' });
+    const seuil = (O.campaign && O.campaign.NEED) || 0.7;
     function step() {
-      mount.innerHTML = '';
+      if (!combat) { combat = O.arene.combat({ nom: 'Rouille · chap. ' + c.num, plan: 'archives', pv: Math.ceil(qs.length * seuil) }); mount.replaceChildren(combat.el, zone); }
+      zone.innerHTML = '';
       if (i >= qs.length) {
         const score = good / qs.length;
+        combat.finir(score >= seuil);
         const prev = (O.store.state.codex[c.id] || {}).quiz || 0;
         O.store.update((s) => { s.codex[c.id] = { ...(s.codex[c.id] || {}), quiz: Math.max(prev, score) }; });
         O.store.gainXP(score > prev ? 8 * good : good, 'Test de mémoire');
-        O.util.add(mount, 
+        O.util.add(zone, 
           h('h3', null, 'Résultat : ' + good + ' / ' + qs.length),
-          O.ui.vega(score >= 0.99 ? 'Fragment restauré intégralement. Passe au chapitre suivant.' : score >= ((O.campaign && O.campaign.NEED) || 0.7) ? 'Test réussi. Relis l’explication de la question manquée : c’est elle que tu risques de rater le jour de l’examen.' : 'Relis les encadrés du chapitre puis retente le test : la mémoire se consolide en se trompant.'),
+          O.ui.vega(score >= 0.99 ? 'Fragment restauré intégralement. Passe au chapitre suivant.' : score >= seuil ? 'Test réussi. Relis l’explication de la question manquée : c’est elle que tu risques de rater le jour de l’examen.' : 'Relis les encadrés du chapitre puis retente le test : la mémoire se consolide en se trompant.'),
           rates.length ? h('div', { class: 'stack' }, h('h4', null, 'À revoir'), h('ul', { class: 'prose' }, rates.map((q) => h('li', { html: O.util.rich(q.q + ' **Réponse :** ' + q.c[q.a] + '. ' + q.why) })))) : null,
-          h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { i = 0; good = 0; rates = []; qs = O.util.shuffle(c.quiz); step(); } }, 'Refaire le test')));
+          h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { i = 0; good = 0; rates = []; qs = O.util.shuffle(c.quiz); combat = null; step(); } }, 'Refaire le test')));
         return;
       }
       const q = qs[i];
-      O.util.add(mount, 
+      O.util.add(zone, 
         h('span', { class: 'eyebrow' }, 'Question ' + (i + 1) + ' / ' + qs.length),
         O.ui.mcq({ q: q.q, c: q.c, a: q.a, why: q.why, onAnswer: (ok) => {
-          if (ok) good += 1; else rates.push(q);
-          mount.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => { i += 1; step(); } }, i + 1 < qs.length ? 'Question suivante' : 'Voir le résultat')));
+          if (ok) { good += 1; combat.coup(); } else { rates.push(q); combat.riposte(); }
+          zone.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => { i += 1; step(); } }, i + 1 < qs.length ? 'Question suivante' : 'Voir le résultat')));
         } }));
     }
     step();

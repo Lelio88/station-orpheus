@@ -1,10 +1,8 @@
 /**
- * fx.js — Ambiance de la station : champ d'étoiles, sons synthétisés,
- * notifications, écran de promotion, badges.
+ * fx.js — Ambiance de la station : champ d'étoiles, notifications, écran de
+ * promotion, badges, et raccourcis vers les bruitages courants (js/core/son.js).
  *
- * Choix : sons générés en WebAudio (aucun fichier à charger, marche hors
- * ligne) et démarrés seulement après une interaction, comme l'exigent les
- * navigateurs. Le champ d'étoiles s'arrête si prefers-reduced-motion.
+ * Choix : le champ d'étoiles s'arrête si prefers-reduced-motion.
  */
 (function (root) {
   'use strict';
@@ -45,36 +43,12 @@
     draw();
   }
 
-  // ---------- Sons ----------
-  let actx = null;
-  function audio() {
-    if (!O.store.state.sound) return null;
-    try {
-      if (!actx) actx = new (root.AudioContext || root.webkitAudioContext)();
-      if (actx.state === 'suspended') actx.resume();
-      return actx;
-    } catch (e) { return null; }
-  }
-  function tone(freq, dur, type, when, vol) {
-    const a = audio();
-    if (!a) return;
-    const o = a.createOscillator();
-    const g = a.createGain();
-    o.type = type || 'sine';
-    o.frequency.value = freq;
-    const t = a.currentTime + (when || 0);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol || 0.06, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(a.destination);
-    o.start(t);
-    o.stop(t + dur + 0.02);
-  }
+  // ---------- Sons (la table de mixage est dans js/core/son.js) ----------
   const sound = {
-    ok() { tone(660, 0.12, 'triangle'); tone(990, 0.18, 'triangle', 0.08); },
-    bad() { tone(180, 0.25, 'sawtooth', 0, 0.04); tone(120, 0.3, 'sawtooth', 0.1, 0.035); },
-    click() { tone(420, 0.05, 'square', 0, 0.02); },
-    level() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.25, 'triangle', i * 0.11, 0.07)); },
+    ok(n) { O.son.jouer('juste', n); },
+    bad() { O.son.jouer('faux'); },
+    click() { O.son.jouer('clic'); },
+    level() { O.son.jouer('grade'); },
   };
 
   // ---------- Notifications ----------

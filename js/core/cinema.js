@@ -33,15 +33,7 @@
   const voiceOn = () => O.store.state.sound && st().voice;
 
   // ------------------------------------------------------------ sons
-  let actx = null;
-  function ac() {
-    if (!O.store.state.sound) return null;
-    try {
-      if (!actx) actx = new (root.AudioContext || root.webkitAudioContext)();
-      if (actx.state === 'suspended') actx.resume();
-      return actx;
-    } catch (e) { return null; }
-  }
+  const ac = () => O.son.contexte();
   function noiseBuffer(a, sec) {
     const buf = a.createBuffer(1, Math.floor(a.sampleRate * sec), a.sampleRate);
     const d = buf.getChannelData(0);
@@ -60,7 +52,7 @@
     const t = a.currentTime + (when || 0);
     g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + sec);
-    src.connect(f).connect(g).connect(a.destination);
+    src.connect(f).connect(g).connect(O.son.bus('scene'));
     src.start(t);
   }
   function boom() {
@@ -72,7 +64,7 @@
     o.frequency.exponentialRampToValueAtTime(28, a.currentTime + 1.6);
     g.gain.setValueAtTime(0.5, a.currentTime);
     g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 1.8);
-    o.connect(g).connect(a.destination);
+    o.connect(g).connect(O.son.bus('scene'));
     o.start(); o.stop(a.currentTime + 1.9);
     burst(500, 0.4, 1.4, 0.5);
   }
@@ -92,7 +84,7 @@
     out.gain.exponentialRampToValueAtTime(0.05, a.currentTime + 2.5);
     const lp = a.createBiquadFilter();
     lp.type = 'lowpass'; lp.frequency.value = 380;
-    lp.connect(out).connect(a.destination);
+    lp.connect(out).connect(O.son.bus('scene'));
     const oscs = [55, 55.4, 82.4].map((f, i) => {
       const o = a.createOscillator();
       o.type = i === 2 ? 'sine' : 'sawtooth';
@@ -124,6 +116,7 @@
     const scene = sceneById(id);
     if (!scene) { if (opts && opts.onEnd) opts.onEnd(); return; }
     if (current) { queue.push([id, opts]); return; }
+    O.son.suspendre(true);
     current = build(scene, opts || {});
   }
 
@@ -246,6 +239,7 @@
       if (voiceOn() && meta) {
         const a = new Audio('audio/' + beat.id + '.mp3');
         a.preload = 'auto';
+        a.volume = O.son.volume('voix');
         P.audio = a;
         a.onended = () => { if (P.audio === a) setTimeout(() => { if (P.audio === a) next(P); }, GAP * 1000); };
         a.onplaying = () => { if (P.audio === a) P.audioOk = true; };
@@ -300,6 +294,7 @@
       P.el.remove();
       document.body.classList.remove('cine-open');
       current = null;
+      O.son.suspendre(false);
       if (P.opts.onEnd) P.opts.onEnd();
       const q = queue.shift();
       if (q) play(q[0], q[1]);

@@ -37,6 +37,9 @@
     void view.offsetWidth;
     view.classList.add('view-enter');
     const mode = (O.modes || {})[name] || O.modes.hub;
+    /* Le simulateur d'examen reste silencieux : c'est une répétition du jour J. */
+    O.son.ambiance(name === 'saut' ? null : AMBIANCES[name] || 'station');
+    O.arene.decor((O.modes || {})[name] ? name : 'hub');
     try {
       if (O.campaign && O.campaign.guard(name, view)) { window.scrollTo(0, 0); return; }
       mode(view, param);
@@ -52,6 +55,8 @@
     window.scrollTo(0, 0);
     view.focus({ preventScroll: true });
   }
+
+  const AMBIANCES = { hub: 'station', journal: 'station', codex: 'archives', reacteur: 'reacteur', plans: 'plans', notation: 'plans', patrons: 'plans', forge: 'forge', memoire: 'memoire' };
 
   /** Premier lancement : prologue en cinématique, puis VEGA demande le nom et la date de l'examen. */
   function onboarding() {
@@ -96,6 +101,12 @@
 
   function start() {
     O.fx.starfield();
+    O.son.start();
+    /* Le combat colle sous le HUD, dont la hauteur change avec la largeur de l'écran. */
+    const hud = document.querySelector('.hud');
+    const caler = () => document.documentElement.style.setProperty('--hud', hud.offsetHeight + 'px');
+    if (root.ResizeObserver) new ResizeObserver(caler).observe(hud);
+    caler();
     O.store.onChange(renderHud);
     renderHud();
     if (O.campaign) O.campaign.start();
