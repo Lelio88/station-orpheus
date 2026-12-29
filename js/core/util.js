@@ -27,10 +27,14 @@
     return el;
   }
 
+  /** Espace insécable avant « ? ! : ; » » et après «, pour qu'un signe ne commence jamais une ligne. */
+  const COLLER = (t) => t.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+  const BRUT = ['PRE', 'CODE', 'TEXTAREA', 'OPTION'];
+
   function append(el, kids) {
     kids.flat(Infinity).forEach((k) => {
       if (k === null || k === undefined || k === false) return;
-      el.appendChild(k instanceof Node ? k : document.createTextNode(String(k)));
+      el.appendChild(k instanceof Node ? k : document.createTextNode(BRUT.includes(el.tagName) ? String(k) : COLLER(String(k))));
     });
     return el;
   }

@@ -13,6 +13,9 @@
   'use strict';
   const O = (root.ORPHEUS = root.ORPHEUS || {});
   const { h, p, code, shuffle } = O.util;
+  /** Seuil de réussite, et résultat à partir duquel l'élève peut se valider contre l'avis du scanner. */
+  const SEUIL = 0.7;
+  const PROCHE = 0.5;
   const DRAFT_KEY = 'orpheus-forge-draft-';
 
   function solutionText(ex) { return ex.solution.map((s) => s.lines.join('\n')).join('\n'); }
@@ -83,6 +86,14 @@
   function readDraft(id) { try { return root.localStorage.getItem(DRAFT_KEY + id) || ''; } catch (e) { return ''; } }
   function writeDraft(id, v) { try { root.localStorage.setItem(DRAFT_KEY + id, v); } catch (e) { /* brouillon non conservé */ } }
 
+  /** Le scanner peut refuser une écriture juste : l'élève tranche, après avoir lu le corrigé. */
+  function recours(noter) {
+    const lignes = ['Mon code compile : chaque type, chaque parenthèse, chaque point-virgule.', 'Il fait la même chose que le corrigé, ligne par ligne.', 'Les critères marqués ✗ sont bien remplis, écrits autrement.'];
+    const cases = lignes.map((t, i) => h('input', { type: 'checkbox', id: 'recours-' + i, onchange: () => { ok.disabled = cases.some((c) => !c.checked); } }));
+    const ok = h('button', { class: 'btn', type: 'button', disabled: true, onclick: () => { ok.disabled = true; ok.textContent = 'Copie validée'; noter(SEUIL); } }, 'Valider ma copie malgré le scanner');
+    return h('div', { class: 'stack' }, h('h3', null, 'Le scanner s\'est trompé ?'), h('ul', { class: 'checks' }, lignes.map((t, i) => h('li', null, h('label', { for: 'recours-' + i }, cases[i], h('span', null, t))))), h('div', { class: 'row' }, ok));
+  }
+
   function writing(ex, mount) {
     const ta = h('textarea', { class: 'editor', id: 'forge-editor', spellcheck: 'false', placeholder: '// Écris ici le code complet, comme sur ta copie.\n// Indente proprement : le correcteur ne fait aucun effort de lecture.' });
     ta.value = readDraft(ex.id);
@@ -95,24 +106,25 @@
       ta.selectionStart = ta.selectionEnd = s + 4;
     });
     const out = h('div', { class: 'stack' });
+    const noter = (ratio) => O.store.update((s) => { const f = s.forge[ex.id] || {}; s.forge[ex.id] = { ...f, write: Math.max(f.write || 0, ratio) }; });
+    const noms = O.scanner.nomsAttendus(ex);
     const scan = h('button', { class: 'btn primary', type: 'button' }, 'Lancer le scanner de la Forge');
     scan.addEventListener('click', () => {
       out.innerHTML = '';
-      const src = ta.value.replace(/\/\/[^\n]*/g, '').replace(/[ \t]+/g, ' ');
-      const results = ex.checks.map((c) => ({ c, ok: new RegExp(c.re, 'i').test(src) }));
-      const ratio = results.filter((r) => r.ok).length / results.length;
+      const { ratio, resultats, pieges } = O.scanner.scanner(ex, ta.value);
       const prev = (O.store.state.forge[ex.id] || {}).write || 0;
-      O.store.update((s) => { s.forge[ex.id] = { ...(s.forge[ex.id] || {}), write: Math.max(prev, ratio) }; });
+      noter(ratio);
       O.store.gainXP(ratio > prev ? Math.round(60 * (ratio - prev)) + 5 : 3, 'Scan de la Forge');
-      O.fx.sound[ratio >= 0.8 ? 'ok' : 'bad']();
+      O.fx.sound[ratio >= SEUIL ? 'ok' : 'bad']();
       O.util.add(out, 
         h('div', { class: 'row' }, h('span', { class: 'pill-score ' + O.util.scoreClass(ratio) }, O.util.pct(ratio) + ' % des éléments attendus')),
-        h('ul', { class: 'checks' }, results.map((r) => h('li', { class: r.ok ? 'pass' : 'fail' }, h('span', { class: 'mark' }, r.ok ? '✓' : '✗'),
-          h('span', null, h('b', null, r.c.label), r.ok ? '' : h('span', { class: 'dim' }, ' — ' + r.c.hint))))),
+        pieges.map((x) => O.util.callout('trap', x.label, x.hint)),
+        h('ul', { class: 'checks' }, resultats.map((r) => h('li', { class: r.ok ? 'pass' : 'fail' }, h('span', { class: 'mark' }, r.ok ? '✓' : '✗'),
+          h('span', null, h('b', null, r.label), r.ok ? '' : h('span', { class: 'dim' }, ' : ' + r.hint))))),
         p('Le scanner cherche les éléments que le correcteur attend ; il ne compile pas. Compare toujours avec le corrigé.', 'faint'),
-        h('details', { class: 'reveal' }, h('summary', null, 'Corrigé de VEGA'), h('div', null, code(solutionText(ex)))));
+        h('details', { class: 'reveal' }, h('summary', null, 'Corrigé de VEGA'), h('div', { class: 'stack' }, code(solutionText(ex)), ratio < SEUIL && ratio >= PROCHE && !pieges.length ? recours(noter) : null)));
     });
-    O.util.add(mount, p('Écris tout sans regarder le corrigé. Tab insère 4 espaces. Ton brouillon est gardé dans ce navigateur.', 'dim'), ta, h('div', { class: 'row' }, scan), out);
+    O.util.add(mount, p('Écris tout sans regarder le corrigé. Tab insère 4 espaces. Ton brouillon est gardé dans ce navigateur.', 'dim'), noms.length ? p('Noms à respecter : ' + noms.map((n) => '`' + n + '`').join(', ') + '.', 'dim') : null, ta, h('div', { class: 'row' }, scan), out);
   }
 
   function exercise(view, id) {

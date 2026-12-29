@@ -18,7 +18,8 @@
  *  - la transition finie ramène au pont, qui montre la mission suivante ; l'écran
  *    d'exercice de la mission en cours porte un rappel de son objectif (strip).
  *  - le final ne peut pas attendre la fin de l'acte I (programme du médian) :
- *    skipToFinal() marque ses missions comme faites et ouvre l'acte II.
+ *    skipToFinal() marque ses missions comme faites, range leurs scènes dans la Salle
+ *    de projection et ouvre l'acte II, après une confirmation affichée sur place.
  * Invariants : les missions se valident strictement dans l'ordre ; un module
  * est accessible dès que sa première mission est la mission en cours ; le
  * pont et le Journal de bord restent toujours accessibles.
@@ -54,7 +55,8 @@
   /** Saute l'acte I (médian déjà passé) et lance la première mission du final. */
   function skipToFinal() {
     O.store.update((s) => {
-      M().filter((m) => m.act !== 2).forEach((m) => { s.campaign.done[m.id] = s.campaign.done[m.id] || Date.now(); });
+      const vu = (id) => { if (id) s.story.seen[id] = s.story.seen[id] || Date.now(); };
+      M().filter((m) => m.act !== 2).forEach((m) => { s.campaign.done[m.id] = s.campaign.done[m.id] || Date.now(); vu(m.scene); vu(m.module); });
       s.campaign.pending = [];
     });
     banner();
@@ -64,7 +66,16 @@
   function skipButton() {
     const m = current();
     if (!m || m.act === 2) return null;
-    return h('button', { class: 'btn ghost', type: 'button', title: 'Les missions du médian sont marquées comme faites ; leurs exercices restent accessibles', onclick: skipToFinal }, 'Le médian est passé : aller à l\'acte II (final)');
+    const zone = h('div', { class: 'row' });
+    const reste = M().filter((x) => x.act !== 2 && !cs().done[x.id]).length;
+    const ask = h('button', { class: 'btn ghost', type: 'button', onclick: () => {
+      zone.innerHTML = '';
+      O.util.add(zone, h('span', { class: 'dim' }, 'Les ' + reste + ' missions restantes de l\'acte I seront marquées comme faites. Leurs exercices et leurs scènes restent accessibles, mais l\'histoire reprendra à l\'acte II.'),
+        h('button', { class: 'btn small primary', type: 'button', onclick: skipToFinal }, 'Passer à l\'acte II'),
+        h('button', { class: 'btn small ghost', type: 'button', onclick: () => { zone.innerHTML = ''; zone.appendChild(ask); } }, 'Rester à l\'acte I'));
+    } }, 'Le médian est passé : aller à l\'acte II (final)');
+    zone.appendChild(ask);
+    return zone;
   }
 
   /** Première mission qui ouvre ce module (pour l'écran verrouillé). */
@@ -97,7 +108,7 @@
         O.store.update((s) => { s.campaign.pending.push(scene); });
         O.fx.sound.level();
         banner();
-      } else if (m && m.hint) {
+      } else if (m && m.hint && !m.discret) {
         const sc = safeScore(m);
         if (last[m.id] !== undefined && sc > last[m.id] && sc < need(m)) {
           O.fx.toast('VEGA · objectif à ' + O.util.pct(need(m)) + ' %, tu es à ' + O.util.pct(sc) + ' %', m.hint, 'toast-vega', HINT_MS);
@@ -180,7 +191,8 @@
   /**
    * Rappel de la mission en cours, affiché en tête de l'écran vers lequel elle
    * mène (route sans « # »). Un élément #mission-target dans la vue reçoit un
-   * bouton pour y descendre (le test en bas d'un chapitre du Codex, par exemple).
+   * bouton pour y descendre (le test en bas d'un chapitre du Codex, par exemple) ;
+   * avec data-onglet="n", le bouton ouvre aussi le n-ième onglet qu'il contient.
    */
   function strip(route, view) {
     const m = current();
@@ -189,7 +201,11 @@
     return h('section', { class: 'panel chamfer mission-strip', role: 'note' },
       h('span', { class: 'eyebrow' }, 'Mission ' + String(currentIndex() + 1).padStart(2, '0') + ' / ' + M().length + ' en cours · réussite à ' + O.util.pct(need(m)) + ' %'),
       p(m.goal),
-      target ? h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => target.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, 'Aller au test ↓')) : null);
+      target ? h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => {
+        const onglet = target.dataset.onglet && target.querySelectorAll('[role=tab]')[Number(target.dataset.onglet)];
+        if (onglet) onglet.click();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } }, target.dataset.onglet ? 'Passer à l\'entraînement ↓' : 'Aller au test ↓')) : null);
   }
 
   /** Écran d'un module encore verrouillé ; renvoie true si la route est bloquée. */

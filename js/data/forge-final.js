@@ -20,6 +20,8 @@
 
   const seg = (text, group) => ({ lines: text.replace(/^\n/, '').replace(/\s+$/, '').split('\n'), group: group || null });
   const chk = (label, re, hint) => ({ label, re: re.source, hint });
+  /** Critère clé, qui regarde l'intérieur d'une méthode : fn(source, corps) → vrai ou faux. */
+  const fchk = (label, fn, hint) => ({ label, fn, hint, cle: true });
 
   const exercises = [
     {
@@ -141,7 +143,7 @@ public abstract class Vehicule implements Runnable {`),
     },
 
     {
-      id: 'four', title: 'Producteur / consommateur — le Four', src: 'A24 III.4 (cours 8, TD Boîte aux lettres)',
+      id: 'four', canon: [['private\\s+Pizza\\s+(\\w+)', 'pizza']], title: 'Producteur / consommateur — le Four', src: 'A24 III.4 (cours 8, TD Boîte aux lettres)',
       brief: "Le four ne cuit qu'une pizza à la fois. Four a pour attributs la pizza qu'il contient, le nombre de pizzas qui doivent être cuisinées et le nombre de pizzas sorties prêtes à être servies. À la création, 3 pizzas doivent être cuisinées et le four est vide. Écris la classe avec son constructeur, deposerPizza(String cuisinier, Pizza pizzaACuire) et Pizza retirerPizza(String serveur), en respectant l'exclusion mutuelle et la synchronisation conditionnelle.",
       key: ["Four vide : `pizza == null`.", "Les deux méthodes sont `synchronized` et `throws InterruptedException`.", "On écrit la condition d'**attente** : déposer attend tant que le four est **plein**, retirer tant qu'il est **vide**.", "`while`, pas `if`. Puis l'action, puis `notifyAll()`.", "Pour rendre la pizza, garde-la dans une variable locale **avant** de vider le four."],
       solution: [
@@ -189,11 +191,11 @@ public class Four {`),
         chk('Constructeur : 3 pizzas à cuisiner', /=\s*3\s*;/, 'this.nbrPizzasACuisiner = 3;'),
         chk('deposerPizza synchronized', /synchronized\s+void\s+deposerPizza\s*\(\s*String\s+\w+\s*,\s*Pizza\s+\w+\s*\)/, 'public synchronized void deposerPizza(String cuisinier, Pizza pizzaACuire)'),
         chk('retirerPizza synchronized, renvoie Pizza', /synchronized\s+Pizza\s+retirerPizza\s*\(\s*String\s+\w+\s*\)/, 'public synchronized Pizza retirerPizza(String serveur)'),
-        chk('Attente tant que le four est plein', /while\s*\(\s*(this\.)?pizza\s*!=\s*null\s*\)/, 'while (this.pizza != null) wait();'),
-        chk('Attente tant que le four est vide', /while\s*\(\s*(this\.)?pizza\s*==\s*null\s*\)/, 'while (this.pizza == null) wait();'),
-        chk('wait() dans les deux méthodes', /wait\s*\(\s*\)[\s\S]*wait\s*\(\s*\)/, 'wait() libère le verrou et endort le thread.'),
-        chk('notifyAll() dans les deux méthodes', /notify(All)?\s*\(\s*\)[\s\S]*notify(All)?\s*\(\s*\)/, 'Après chaque changement : notifyAll();'),
-        chk('Four vidé, puis pizza renvoyée', /(this\.)?pizza\s*=\s*null\s*;[\s\S]*return\s+\w+\s*;/, "Pizza pizzaCuite = this.pizza; this.pizza = null; … return pizzaCuite;"),
+        fchk('Attente tant que le four est plein', (s, corps) => /while\s*\(\s*(this\.)?pizza\s*!=\s*null\s*\)\s*(\{[^{}]*(try\s*\{[^{}]*)?)?(this\.)?wait\s*\(/.test(corps('deposerPizza')), 'while (this.pizza != null) wait();'),
+        fchk('Attente tant que le four est vide', (s, corps) => /while\s*\(\s*(this\.)?pizza\s*==\s*null\s*\)\s*(\{[^{}]*(try\s*\{[^{}]*)?)?(this\.)?wait\s*\(/.test(corps('retirerPizza')), 'while (this.pizza == null) wait();'),
+        fchk('Pizza déposée dans le four', (s, corps) => /\bpizza\s*=\s*(?!null)\w+\s*;/.test(corps('deposerPizza')), 'Après l\'attente : this.pizza = pizzaACuire;'),
+        fchk('notifyAll() après chaque changement', (s, corps) => ['deposerPizza', 'retirerPizza'].every((n) => /\bpizza\s*=[\s\S]*notify(All)?\s*\(/.test(corps(n))), 'Après chaque changement : notifyAll();'),
+        fchk('Four vidé, puis pizza renvoyée', (s, corps) => /=\s*(this\.)?pizza\s*;[\s\S]*\bpizza\s*=\s*null\s*;[\s\S]*return\s+(?!(this\.)?pizza\b)\w+\s*;/.test(corps('retirerPizza')), "Pizza pizzaCuite = this.pizza; this.pizza = null; … return pizzaCuite;"),
       ],
     },
 
@@ -278,7 +280,7 @@ public class BorneRFID {`),
         chk('Attribut idRFID', /private\s+int\s+idRFID/, 'private int idRFID = 0;'),
         chk('Exclusion mutuelle : synchronized', /synchronized\s+void\s+identifier\s*\(\s*Runner\s+\w+\s*\)|void\s+identifier\s*\(\s*Runner\s+\w+\s*\)[\s\S]*synchronized\s*\(\s*this\s*\)/, 'public synchronized void identifier(Runner runner)'),
         chk("Condition d'attente dans un while", /while\s*\(\s*((this\.)?idRFID\s*==\s*\w+\.getTag\s*\(\s*\)|\w+\.getTag\s*\(\s*\)\s*==\s*(this\.)?idRFID)\s*\)/, "J'attends tant que le dernier tag lu est le même que le mien."),
-        chk('wait()', /wait\s*\(\s*\)\s*;/, 'wait() libère le verrou de la borne.'),
+        chk('wait() dans la boucle', /while\s*\([^{;]*\)\s*(\{[^{}]*(try\s*\{[^{}]*)?)?(this\.)?wait\s*\(/, 'while (…) wait(); : wait() libère le verrou de la borne.'),
         chk("InterruptedException propagée ou traitée", /throws\s+InterruptedException|catch\s*\(\s*InterruptedException/, 'wait() lève une exception contrôlée : Catch or Specify.'),
         chk('Mise à jour de idRFID', /idRFID\s*=\s*\w+\.getTag\s*\(\s*\)\s*;/, 'this.idRFID = runner.getTag();'),
         chk('Réveil des threads en attente', /notifyAll\s*\(\s*\)\s*;/, 'notifyAll() : on ne sait pas quel runner attend.'),

@@ -67,11 +67,11 @@
         { t: 'code', s: '// Produit matriciel (TP 1, exercice 2)\nint[][] tab3 = new int[tab1.length][tab2[0].length];\nfor (int ligne = 0; ligne < tab1.length; ligne++) {\n    for (int colonne = 0; colonne < tab2[0].length; colonne++) {\n        int produit = 0;\n        for (int k = 0; k < tab2.length; k++) {\n            produit += tab1[ligne][k] * tab2[k][colonne];\n        }\n        tab3[ligne][colonne] = produit;\n    }\n}' },
       ],
       quiz: [
-        { q: 'Que produit `javac Animal.java` ?', c: ['Un exécutable natif Animal.exe', 'Un fichier Animal.class contenant du bytecode', 'La documentation HTML de Animal', 'Rien, Java est interprété directement'], a: 1, why: 'javac compile vers du bytecode (.class), que la JVM interprétera.' },
-        { q: 'Pourquoi `main` est-elle `static` ?', c: ['Pour être plus rapide', 'Parce qu\'aucun objet n\'existe au lancement du programme', 'Pour ne pas être redéfinie', 'Parce qu\'elle est publique'], a: 1, why: 'Une méthode de classe s\'appelle sans instance : la JVM l\'appelle avant toute création d\'objet.' },
+        { q: 'Que produit `javac Animal.java` ?', c: ['Un exécutable natif Animal.exe, propre à Windows', 'Un fichier Animal.class contenant du bytecode', 'La documentation HTML de la classe Animal', 'Rien : Java est interprété directement depuis le source'], a: 1, why: 'javac compile vers du bytecode (.class), que la JVM interprétera.' },
+        { q: 'Pourquoi `main` est-elle `static` ?', c: ['Pour que la JVM la charge plus vite que les autres', 'Parce qu\'aucun objet n\'existe au lancement', 'Pour ne pas être redéfinie dans une sous-classe', 'Parce qu\'une méthode publique doit être static'], a: 1, why: 'Une méthode de classe s\'appelle sans instance : la JVM l\'appelle avant toute création d\'objet.' },
         { q: 'Quel outil génère la documentation d\'une classe ?', c: ['java', 'javac', 'javadoc', 'jar'], a: 2, why: 'javadoc lit les commentaires /** ... */ et produit des pages HTML.' },
         { q: '`class ClassZ { }` (sans public) est déclarée dans le package p1. Peut-on écrire `new ClassZ()` dans une classe du package p0 ?', c: ['Oui, avec import p1.*', 'Non : sans modificateur, ClassZ n\'est visible que dans p1', 'Oui, si on utilise le nom complet p1.ClassZ', 'Non, une classe sans public ne s\'instancie jamais'], a: 1, why: 'Visibilité package : ni import ni FQN ne la rendent visible ailleurs. Il faut la déclarer public.' },
-        { q: 'Un attribut `protected` de Vehicule est accessible…', c: ['seulement dans Vehicule', 'dans le package de Vehicule et dans ses sous-classes', 'seulement dans les sous-classes', 'partout'], a: 1, why: 'protected = visibilité package + sous-classes, même dans un autre package.' },
+        { q: 'Un attribut `protected` de Vehicule est accessible…', c: ['seulement dans la classe Vehicule elle-même', 'dans son package et dans ses sous-classes', 'seulement dans ses sous-classes, où qu\'elles soient', 'partout, à condition d\'importer Vehicule'], a: 1, why: 'protected = visibilité package + sous-classes, même dans un autre package.' },
         { q: 'Avec `int[][] m = new int[3][4];`, que vaut `m[0].length` ?', c: ['3', '4', '12', '0'], a: 1, why: 'm.length compte les lignes (3) ; m[0] est la première ligne, qui a 4 cases.' },
         { q: 'Que vaut `7 / 2` en Java ?', c: ['3.5', '3', '4', 'Erreur de compilation'], a: 1, why: 'Entre deux int, la division est entière. Il faut un double (7 / 2.0) pour obtenir 3.5.' },
       ],
@@ -98,9 +98,9 @@
         { t: 'p', s: 'Héritage multiple : possible en C++ (problème du losange), **interdit en Java** pour les classes. Java le remplace par l\'implémentation de plusieurs interfaces.' },
       ],
       quiz: [
-        { q: 'Quelles sont les trois caractéristiques d\'un objet selon le cours ?', c: ['Classe, méthode, attribut', 'Identité, état, comportement', 'Public, privé, protégé', 'Nom, type, valeur'], a: 1, why: 'Identité (identifiant système), état (attributs), comportement (méthodes).' },
-        { q: 'Pourquoi rendre l\'attribut `vitesse` privé ?', c: ['Pour que le code soit plus rapide', 'Pour que seul l\'objet contrôle les valeurs acceptées', 'Parce que Java l\'impose', 'Pour pouvoir le redéfinir'], a: 1, why: 'C\'est l\'encapsulation : on passe par une méthode qui vérifie la cohérence.' },
-        { q: 'Java autorise-t-il l\'héritage multiple de classes ?', c: ['Oui, avec extends A, B', 'Non, mais une classe peut implémenter plusieurs interfaces', 'Oui, seulement pour les classes abstraites', 'Non, ni pour les classes ni pour les interfaces'], a: 1, why: 'Héritage simple pour les classes ; plusieurs interfaces possibles (pseudo héritage multiple).' },
+        { q: 'Quelles sont les trois caractéristiques d\'un objet selon le cours ?', c: ['Classe, méthode, attribut', 'Identité, état, comportement', 'Encapsulation, héritage, polymorphisme', 'Nom, type, valeur'], a: 1, why: 'Identité (identifiant système), état (attributs), comportement (méthodes).' },
+        { q: 'Pourquoi rendre l\'attribut `vitesse` privé ?', c: ['Pour que le code s\'exécute plus rapidement', 'Pour que l\'objet contrôle les valeurs acceptées', 'Parce que Java l\'impose pour les types primitifs', 'Pour pouvoir le redéfinir dans une sous-classe'], a: 1, why: 'C\'est l\'encapsulation : on passe par une méthode qui vérifie la cohérence.' },
+        { q: 'Java autorise-t-il l\'héritage multiple de classes ?', c: ['Oui, avec extends A, B', 'Non, mais une classe peut implémenter plusieurs interfaces', 'Oui, à condition que les classes mères soient abstraites', 'Non, et une classe ne peut implémenter qu\'une seule interface'], a: 1, why: 'Héritage simple pour les classes ; plusieurs interfaces possibles (pseudo héritage multiple).' },
       ],
     },
 
@@ -131,7 +131,7 @@
       ],
       quiz: [
         { q: '`Cheval c1 = new Cheval(); Cheval c2 = new Cheval(); c1 = c2;` Combien d\'objets Cheval restent référencés ?', c: ['2', '1', '0', 'Ça ne compile pas'], a: 1, why: 'c1 et c2 désignent le second cheval ; le premier n\'est plus référencé (garbage collector).' },
-        { q: '`Voiture v;` crée-t-il un objet ?', c: ['Oui, avec le constructeur par défaut', 'Non, seulement une référence (non initialisée)', 'Oui mais vide', 'Non, c\'est une erreur de compilation'], a: 1, why: 'Il faut new pour instancier.' },
+        { q: '`Voiture v;` crée-t-il un objet ?', c: ['Oui, avec le constructeur par défaut de Voiture', 'Non, seulement une référence non initialisée', 'Oui, mais ses attributs restent à null', 'Non, c\'est une erreur de compilation'], a: 1, why: 'Il faut new pour instancier.' },
         { q: 'Quelle signature redéfinit correctement equals ?', c: ['public boolean equals(Point p)', 'public boolean equals(Object o)', 'public int equals(Object o)', 'private boolean equals(Object o)'], a: 1, why: 'Même signature que dans Object, sinon c\'est une surcharge.' },
       ],
     },
@@ -154,8 +154,8 @@
       ],
       quiz: [
         { q: 'Comment interdire qu\'une classe soit dérivée ?', c: ['La déclarer abstract', 'La déclarer final', 'La déclarer static', 'Rendre son constructeur public'], a: 1, why: 'final sur une classe interdit extends.' },
-        { q: 'Tous les Animal ont-ils leur propre valeur de `static int nombreAnimaux` ?', c: ['Oui, chaque objet a sa copie', 'Non, une seule valeur partagée par la classe', 'Oui si l\'attribut est privé', 'Seulement les sous-classes'], a: 1, why: 'Un attribut static est un attribut de classe.' },
-        { q: 'Dans une méthode static, peut-on écrire `this.nom` ?', c: ['Oui', 'Non, il n\'y a pas d\'objet courant', 'Oui si nom est public', 'Seulement dans main'], a: 1, why: 'Une méthode de classe n\'est liée à aucune instance.' },
+        { q: 'Tous les Animal ont-ils leur propre valeur de `static int nombreAnimaux` ?', c: ['Oui, chaque objet a sa propre copie', 'Non, la classe n\'en a qu\'une, partagée', 'Oui, si l\'attribut est déclaré private', 'Non, sauf dans les sous-classes d\'Animal'], a: 1, why: 'Un attribut static est un attribut de classe.' },
+        { q: 'Dans une méthode static, peut-on écrire `this.nom` ?', c: ['Oui, comme dans toute méthode de la classe', 'Non, il n\'y a pas d\'objet courant', 'Oui, si l\'attribut nom est public', 'Seulement dans la méthode main'], a: 1, why: 'Une méthode de classe n\'est liée à aucune instance.' },
       ],
     },
 
@@ -205,7 +205,7 @@
       quiz: [
         { q: '`rouler()` et `rouler(int km)` dans la même classe, c\'est…', c: ['une redéfinition', 'une surcharge', 'une erreur de compilation', 'du polymorphisme d\'héritage'], a: 1, why: 'Même nom, paramètres différents.' },
         { q: 'Où doit se trouver `super(4)` dans le constructeur de Voiture ?', c: ['N\'importe où', 'En première instruction', 'En dernière instruction', 'Dans une méthode init()'], a: 1, why: 'L\'appel au super-constructeur est obligatoirement la première instruction.' },
-        { q: 'Une redéfinition peut-elle passer une méthode de `public` à `private` ?', c: ['Oui', 'Non, la visibilité ne peut être que conservée ou élargie', 'Oui si la classe est final', 'Seulement pour les méthodes static'], a: 1, why: 'Règle du cours : le modificateur peut avoir un accès plus large, jamais plus restreint.' },
+        { q: 'Une redéfinition peut-elle passer une méthode de `public` à `private` ?', c: ['Oui, une sous-classe est libre de restreindre', 'Non, la visibilité ne peut pas être réduite', 'Oui, si la sous-classe est déclarée final', 'Seulement pour les méthodes static ou private'], a: 1, why: 'Règle du cours : le modificateur peut avoir un accès plus large, jamais plus restreint.' },
       ],
     },
 
@@ -237,8 +237,8 @@
         ] },
       ],
       quiz: [
-        { q: '`Animal a = new Cheval(); a.crier();` — quelle version de crier() s\'exécute ?', c: ['Celle de Animal (type statique)', 'Celle de Cheval (type dynamique)', 'Les deux, Animal d\'abord, toujours', 'Erreur de compilation'], a: 1, why: 'Liaison dynamique. (Ici la version de Cheval appelle super.crier(), d\'où les deux lignes.)' },
-        { q: '`Cheval c = (Cheval) new Animal();`', c: ['Erreur de compilation', 'Compile, ClassCastException à l\'exécution', 'Compile et s\'exécute', 'NullPointerException'], a: 1, why: 'Animal et Cheval sont liés : le transtypage compile. L\'objet réel n\'est pas un Cheval.' },
+        { q: '`Animal a = new Cheval(); a.crier();` — quelle version de crier() s\'exécute ?', c: ['Celle de Animal, le type déclaré', 'Celle de Cheval, le type réel', 'Les deux, celle d\'Animal d\'abord', 'Aucune : erreur de compilation'], a: 1, why: 'Liaison dynamique. (Ici la version de Cheval appelle super.crier(), d\'où les deux lignes.)' },
+        { q: '`Cheval c = (Cheval) new Animal();`', c: ['Ne compile pas : types incompatibles', 'Compile, puis ClassCastException', 'Compile et s\'exécute normalement', 'Compile, puis NullPointerException'], a: 1, why: 'Animal et Cheval sont liés : le transtypage compile. L\'objet réel n\'est pas un Cheval.' },
         { q: 'Un objet Albatros est de type…', c: ['Albatros seulement', 'Albatros et Animal', 'Albatros, Animal, Restaurable, Volable, Object', 'Albatros et Volable'], a: 2, why: 'Sa classe, ses ancêtres, toutes les interfaces implémentées (directement ou par héritage) et Object.' },
       ],
     },
@@ -264,9 +264,9 @@
         { t: 'p', s: 'Dans un énoncé : « le calcul du prix dépend du type, laissé à la charge de chaque type » → méthode **abstraite** dans une classe mère abstraite. « D\'autres formes de paiement à venir sans remettre en cause la modélisation » → classe abstraite ou interface qu\'on pourra dériver.' },
       ],
       quiz: [
-        { q: 'Une classe implémente Pilotable mais ne code pas `ralentir()`. Que se passe-t-il ?', c: ['Rien, la méthode est vide par défaut', 'Elle doit être déclarée abstract, sinon erreur de compilation', 'Erreur à l\'exécution', 'Elle hérite de ralentir() de Object'], a: 1, why: 'Règle du cours : une classe qui n\'implémente pas toutes les méthodes d\'une interface est abstraite.' },
-        { q: 'Peut-on écrire `new Restaurable()` ?', c: ['Oui', 'Non, une interface ne s\'instancie pas', 'Oui si elle a des constantes', 'Seulement dans main'], a: 1, why: 'Ni les interfaces, ni les classes abstraites ne s\'instancient (sauf classe anonyme qui les implémente).' },
-        { q: 'Les attributs déclarés dans une interface sont…', c: ['privés', 'des constantes public static final', 'protected', 'interdits'], a: 1, why: 'Une interface ne peut contenir que des constantes.' },
+        { q: 'Une classe implémente Pilotable mais ne code pas `ralentir()`. Que se passe-t-il ?', c: ['Rien : la méthode est vide par défaut', 'Elle doit être abstract, sinon erreur de compilation', 'Une exception est levée au premier appel de ralentir()', 'Elle hérite de la version de ralentir() définie dans Object'], a: 1, why: 'Règle du cours : une classe qui n\'implémente pas toutes les méthodes d\'une interface est abstraite.' },
+        { q: 'Peut-on écrire `new Restaurable()` ?', c: ['Oui, comme pour toute classe', 'Non, une interface ne s\'instancie pas', 'Oui, si elle ne contient que des constantes', 'Seulement dans une classe qui l\'implémente'], a: 1, why: 'Ni les interfaces, ni les classes abstraites ne s\'instancient (sauf classe anonyme qui les implémente).' },
+        { q: 'Les attributs déclarés dans une interface sont…', c: ['privés, avec un getter généré par Java', 'des constantes public static final', 'protégés, visibles des classes qui l\'implémentent', 'interdits : une interface n\'a que des méthodes'], a: 1, why: 'Une interface ne peut contenir que des constantes.' },
       ],
     },
 
@@ -284,8 +284,8 @@
       ],
       quiz: [
         { q: 'Comment instancier la classe interne Rotation de Cercle ?', c: ['new Rotation()', 'Cercle.new Rotation()', 'c.new Rotation(...) avec c un Cercle', 'new Cercle.Rotation() sans objet Cercle'], a: 2, why: 'Une classe interne (non statique) est liée à une instance de la classe externe.' },
-        { q: '`new Pilotable() { ... }` est…', c: ['interdit : Pilotable est une interface', 'une classe anonyme qui implémente Pilotable', 'une classe interne statique', 'une énumération'], a: 1, why: 'On instancie une classe sans nom qui implémente l\'interface.' },
-        { q: 'Dans la méthode rotation() de la classe interne Rotation, peut-on lire l\'attribut privé `centre` du Cercle ?', c: ['Non, il est privé', 'Oui : une classe interne accède à tous les membres de l\'objet englobant', 'Seulement avec un getter', 'Seulement s\'il est static'], a: 1, why: 'La classe interne est liée à une instance de Cercle et voit tous ses membres, même privés.' },
+        { q: '`new Pilotable() { ... }` est…', c: ['interdit : Pilotable est une interface', 'une classe anonyme qui implémente Pilotable', 'une classe interne statique, sans nom de fichier', 'un appel au constructeur par défaut de Pilotable'], a: 1, why: 'On instancie une classe sans nom qui implémente l\'interface.' },
+        { q: 'Dans la méthode rotation() de la classe interne Rotation, peut-on lire l\'attribut privé `centre` du Cercle ?', c: ['Non, puisqu\'il est déclaré private', 'Oui, elle voit tous les membres de l\'objet englobant', 'Seulement en passant par un getter public du Cercle', 'Seulement si l\'attribut centre est déclaré static'], a: 1, why: 'La classe interne est liée à une instance de Cercle et voit tous ses membres, même privés.' },
       ],
     },
 
@@ -322,8 +322,8 @@
       quiz: [
         { q: 'Quelle interface garantit l\'absence de doublon ?', c: ['List', 'Set', 'Queue', 'Map'], a: 1, why: 'Set = ensemble mathématique.' },
         { q: 'Quelle méthode d\'Iterator permet de savoir s\'il reste un élément ?', c: ['next()', 'hasNext()', 'isEmpty()', 'size()'], a: 1, why: 'hasNext() ; next() renvoie l\'élément suivant et avance.' },
-        { q: 'Une méthode prend un paramètre `List<? extends Animal>`. Que peut-on lui passer ?', c: ['Seulement une List<Animal>', 'Une List<Animal> ou une List<Cheval> (Cheval hérite d\'Animal)', 'Une List<Object>', 'N\'importe quelle List'], a: 1, why: '<? extends Animal> accepte Animal et toutes ses sous-classes ; Object est une super-classe, c\'est <? super Animal> qui l\'accepterait.' },
-        { q: '`Map<String, Joueur>` : que se passe-t-il si on fait deux `put` avec la même clé ?', c: ['Deux entrées', 'La seconde valeur remplace la première', 'Exception', 'Erreur de compilation'], a: 1, why: 'Chaque clé est unique et n\'est associée qu\'à un objet.' },
+        { q: 'Une méthode prend un paramètre `List<? extends Animal>`. Que peut-on lui passer ?', c: ['Uniquement une List<Animal>', 'Une List<Animal> ou une List<Cheval>', 'Une List<Object> ou une List<Animal>', 'N\'importe quelle List, même de String'], a: 1, why: '<? extends Animal> accepte Animal et toutes ses sous-classes ; Object est une super-classe, c\'est <? super Animal> qui l\'accepterait.' },
+        { q: '`Map<String, Joueur>` : que se passe-t-il si on fait deux `put` avec la même clé ?', c: ['Deux entrées portent la même clé', 'La seconde valeur remplace la première', 'Une exception signale la clé en double', 'Le second put est ignoré sans avertissement'], a: 1, why: 'Chaque clé est unique et n\'est associée qu\'à un objet.' },
       ],
     },
 
@@ -373,7 +373,7 @@
         { t: 'trap', s: 'Ne pas dupliquer en attribut ce qui est déjà une association (pas de `- articles : Article[]` en plus du lien Panier ◆— Article). Et ne pas oublier les enums comme types d\'attributs (`- etat : Etat`).' },
       ],
       quiz: [
-        { q: 'Losange plein côté Panier vers Article signifie…', c: ['Panier hérite de Article', 'Composition : les articles disparaissent avec le panier', 'Agrégation : les articles sont partagés', 'Dépendance ponctuelle'], a: 1, why: 'Losange plein = composition, cycles de vie dépendants.' },
+        { q: 'Losange plein côté Panier vers Article signifie…', c: ['Panier hérite de Article, son type général', 'Composition : les articles disparaissent avec le panier', 'Agrégation : plusieurs paniers partagent les mêmes articles', 'Dépendance : le panier utilise un article le temps d\'un appel'], a: 1, why: 'Losange plein = composition, cycles de vie dépendants.' },
         { q: 'Comment noter un attribut statique en UML ?', c: ['En italique', 'Souligné', 'Avec #', 'En gras'], a: 1, why: 'Italique = abstrait ; souligné = statique.' },
         { q: '« Chaque Personne conduit au plus une Voiture » : multiplicité côté Voiture ?', c: ['1', '0..1', '*', '1..*'], a: 1, why: 'Au plus une, éventuellement aucune.' },
       ],
@@ -426,8 +426,8 @@
         { t: 'trap', s: 'Le sens des flèches : include part du cas de base vers le cas inclus ; extend part de l\'extension vers le cas de base. C\'est l\'erreur la plus fréquente.' },
       ],
       quiz: [
-        { q: '« L\'utilisateur doit systématiquement s\'identifier pour gérer les prêts » :', c: ['Gérer les prêts «extend» S\'identifier', 'Gérer les prêts «include» S\'identifier', 'Généralisation', 'Association simple'], a: 1, why: 'Systématique → include, du cas de base vers le cas inclus.' },
-        { q: 'Un acteur est…', c: ['une classe du système', 'un rôle extérieur au système qui interagit avec lui', 'une méthode', 'un cas particulier'], a: 1, why: 'Il est hors du rectangle système.' },
+        { q: '« L\'utilisateur doit systématiquement s\'identifier pour gérer les prêts » :', c: ['S\'identifier «extend» Gérer les prêts', 'Gérer les prêts «include» S\'identifier', 'S\'identifier «include» Gérer les prêts', 'Gérer les prêts hérite de S\'identifier'], a: 1, why: 'Systématique → include, du cas de base vers le cas inclus.' },
+        { q: 'Un acteur est…', c: ['une classe du système qui a une interface graphique', 'un rôle extérieur qui interagit avec le système', 'une méthode publique appelée par l\'utilisateur', 'toujours une personne physique, jamais un logiciel'], a: 1, why: 'Il est hors du rectangle système.' },
       ],
     },
 

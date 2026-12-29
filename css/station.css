@@ -194,9 +194,9 @@ code, pre, .mono, textarea, .uml-wrap text, .uml-glyph text { font-variant-ligat
 .prose > p, .prose > ul, .prose > h3 { max-width: 75ch; }
 .prose h3 { color: var(--sodium); margin-top: 10px; }
 .prose ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
-.prose table { border-collapse: collapse; font-size: 0.9rem; }
-.prose th, .prose td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
-.prose th { background: var(--hull-2); font-family: var(--f-display); }
+.table-wrap table, .prose table { border-collapse: collapse; font-size: 0.9rem; }
+.table-wrap th, .table-wrap td, .prose th, .prose td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+.table-wrap th, .prose th { background: var(--hull-2); font-family: var(--f-display); }
 .table-wrap { overflow-x: auto; }
 .callout { border-left: 3px solid var(--vega); background: color-mix(in srgb, var(--vega) 7%, var(--hull)); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
 .callout.trap { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 7%, var(--hull)); }

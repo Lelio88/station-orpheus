@@ -102,6 +102,7 @@
       id: 'p-notation', module: 'plans', title: 'Apprendre à lire les plans', route: '#plans--apprendre', scene: 'tr-notation',
       goal: 'Réussir 70 % des questions de l\'entraînement « Reconnais la flèche » (onglet Entraînement).',
       score: drill('uml', 'notation', () => (O.data.umlLessons || { drill: [] }).drill),
+      discret: true,   // score relevé à chaque réponse : l'indice donnerait les suivantes
       hint: 'Triangle vide : héritage. Pointillés + triangle : réalisation. Losange plein : composition. Losange vide : agrégation. Relis le Dictionnaire visuel, puis refais l\'entraînement.',
     },
     {
@@ -114,6 +115,7 @@
       id: 'p-sequence', module: 'plans', title: 'Lire la procédure de saut', route: '#plans--sequence', scene: 'tr-sequence',
       goal: 'Lire la leçon de l\'onglet « Diagramme de séquence », puis réussir 70 % de son Entraînement.',
       score: drill('uml', 'seq', () => (O.data.seqLessons || { drill: [] }).drill),
+      discret: true,
       hint: 'loop : boucle. alt : if / else, une garde par zone. opt : if sans else. Un message d\'un objet vers lui-même, c\'est this.methode(). créer() correspond au constructeur.',
     },
     // ---- Patrons de conception

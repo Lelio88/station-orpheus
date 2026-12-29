@@ -102,8 +102,8 @@
       () => series(inner, O.data.umlLessons.drill, 'notation', 'Reconnais la flèche'),
       () => O.notation.traps(inner),
     ];
-    O.util.add(mount, 
-      O.ui.tabs(['Dictionnaire visuel', 'Entraînement', 'Pièges à éviter'], (i) => { inner.innerHTML = ''; panes[i](); }),
+    O.util.add(mount, h('div', { id: 'mission-target', 'data-onglet': '1' },
+      O.ui.tabs(['Dictionnaire visuel', 'Entraînement', 'Pièges à éviter'], (i) => { inner.innerHTML = ''; panes[i](); })),
       inner);
     panes[0]();
   }
@@ -123,7 +123,7 @@
         S.examples.map((x) => h('article', { class: 'panel' }, h('h3', null, x.title), O.seq.render(x.d), p(x.text), O.util.code(x.java))));
     };
     const panes = [learn, () => series(inner, S.drill, 'seq', 'Diagramme de séquence')];
-    O.util.add(mount, O.ui.tabs(['Apprendre', 'Entraînement'], (i) => { inner.innerHTML = ''; panes[i](); }), inner);
+    O.util.add(mount, h('div', { id: 'mission-target', 'data-onglet': '1' }, O.ui.tabs(['Apprendre', 'Entraînement'], (i) => { inner.innerHTML = ''; panes[i](); })), inner);
     learn();
   }
 

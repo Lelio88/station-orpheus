@@ -35,7 +35,8 @@
   function quiz(c, mount) {
     let i = 0;
     let good = 0;
-    const qs = c.quiz;
+    let qs = O.util.shuffle(c.quiz);
+    let rates = [];
     function step() {
       mount.innerHTML = '';
       if (i >= qs.length) {
@@ -46,14 +47,15 @@
         O.util.add(mount, 
           h('h3', null, 'Résultat : ' + good + ' / ' + qs.length),
           O.ui.vega(score >= 0.99 ? 'Fragment restauré intégralement. Passe au chapitre suivant.' : score >= ((O.campaign && O.campaign.NEED) || 0.7) ? 'Test réussi. Relis l’explication de la question manquée : c’est elle que tu risques de rater le jour de l’examen.' : 'Relis les encadrés du chapitre puis retente le test : la mémoire se consolide en se trompant.'),
-          h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { i = 0; good = 0; step(); } }, 'Refaire le test')));
+          rates.length ? h('div', { class: 'stack' }, h('h4', null, 'À revoir'), h('ul', { class: 'prose' }, rates.map((q) => h('li', { html: O.util.rich(q.q + ' **Réponse :** ' + q.c[q.a] + '. ' + q.why) })))) : null,
+          h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { i = 0; good = 0; rates = []; qs = O.util.shuffle(c.quiz); step(); } }, 'Refaire le test')));
         return;
       }
       const q = qs[i];
       O.util.add(mount, 
         h('span', { class: 'eyebrow' }, 'Question ' + (i + 1) + ' / ' + qs.length),
         O.ui.mcq({ q: q.q, c: q.c, a: q.a, why: q.why, onAnswer: (ok) => {
-          if (ok) good += 1;
+          if (ok) good += 1; else rates.push(q);
           mount.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => { i += 1; step(); } }, i + 1 < qs.length ? 'Question suivante' : 'Voir le résultat')));
         } }));
     }

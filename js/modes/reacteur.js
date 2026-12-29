@@ -304,10 +304,12 @@
     });
     let i = 0;
     let wins = 0;
+    const seuil = (O.campaign && O.campaign.NEED) || 0.7;
+    const cible = Math.ceil(results.length * seuil);
     const hp = h('i', { style: { width: '100%' } });
     const stage = h('div', { class: 'arena' });
     O.util.add(view, O.ui.pageHead('Réacteur · dossier ' + d.id, d.title, d.src + '. ' + d.intro, 'reacteur'),
-      h('section', { class: 'panel boss' }, h('div', { class: 'row between' }, h('span', { class: 'eyebrow' }, 'Boss : ' + d.boss), h('span', { class: 'dim' }, d.cases.length + ' cas')), h('div', { class: 'boss-hp' }, hp)),
+      h('section', { class: 'panel boss' }, h('div', { class: 'row between' }, h('span', { class: 'eyebrow' }, 'Boss : ' + d.boss), h('span', { class: 'dim' }, d.cases.length + ' cas · ' + cible + ' verdicts justes pour le vaincre')), h('div', { class: 'boss-hp' }, hp)),
       stage);
 
     function show() {
@@ -323,7 +325,7 @@
       right.appendChild(questionPanel(item, codeEl, (ans) => {
         const ok = ans.step1 && ans.step2 !== false;
         if (ok) wins += 1;
-        hp.style.width = O.util.pct(1 - (i + 1) / results.length) + '%';
+        hp.style.width = O.util.pct(1 - Math.min(1, wins / cible)) + '%';
         O.store.gainXP(ok ? 20 : 3, ok ? 'Coup porté au boss' : 'Cas étudié');
         right.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => { i += 1; show(); } }, i + 1 < results.length ? 'Cas suivant' : 'Bilan du dossier')));
       }));
@@ -337,9 +339,9 @@
       O.store.update((s) => { s.verdict.dossiers[d.id] = Math.max(prev, score); });
       if (score > prev) O.store.gainXP(Math.round(60 * (score - prev)), 'Record sur le dossier');
       O.util.add(stage, h('section', { class: 'panel chamfer', style: { gridColumn: '1 / -1' } },
-        h('span', { class: 'eyebrow' }, score >= 1 ? d.boss + ' est vaincue' : 'Le boss a survécu'),
+        h('span', { class: 'eyebrow' }, score >= seuil ? 'Boss vaincu : ' + d.boss : 'Le boss a survécu : ' + d.boss),
         h('h2', null, wins + ' / ' + results.length + ' cas justes'),
-        O.ui.vega(score >= 1 ? 'Parfait. Ce sujet ne peut plus te surprendre le jour J.' : 'Relance le dossier : au médian, chaque cas vaut environ un demi-point, c\'est le barème le plus rentable du sujet.'),
+        O.ui.vega(score >= 1 ? 'Parfait. Ce sujet ne peut plus te surprendre le jour J.' : score >= seuil ? 'Il est à terre. Relis quand même les cas manqués : à l\'examen, chacun vaut environ un demi-point.' : 'Relance le dossier : au médian, chaque cas vaut environ un demi-point, c\'est le barème le plus rentable du sujet.'),
         h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#reacteur--d-' + d.id, onclick: () => setTimeout(() => root.dispatchEvent(new HashChangeEvent('hashchange')), 0) }, 'Rejouer'), h('a', { class: 'btn ghost', href: '#reacteur' }, 'Autres dossiers'))));
     }
     show();

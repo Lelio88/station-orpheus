@@ -11,6 +11,7 @@ const path = require('node:path');
 globalThis.window = globalThis;
 const load = (f) => require(path.join(__dirname, '..', 'js', f));
 const E = load('engine/verdict-engine.js');
+load('engine/scanner.js');
 ['data/universes.js', 'data/lore.js', 'data/codex.js', 'data/codex-final.js', 'data/flashcards.js', 'data/flashcards-final.js', 'data/dossiers.js', 'data/uml.js', 'data/uml-final.js', 'data/uml-lessons.js', 'data/seq-lessons.js', 'data/patterns-lessons.js', 'data/forge.js', 'data/forge-final.js', 'data/exams.js', 'data/exams-final.js'].forEach(load);
 const D = globalThis.ORPHEUS.data;
 const U = globalThis.ORPHEUS.UNIVERSES;
@@ -89,8 +90,9 @@ test('identifiants uniques', () => {
 
 test('chaque corrigé de la Forge passe son propre scanner', () => {
   D.forge.forEach((ex) => {
-    const src = ex.solution.map((s) => s.lines.join('\n')).join('\n').replace(/\/\/[^\n]*/g, '').replace(/[ \t]+/g, ' ');
-    ex.checks.forEach((c) => assert.ok(new RegExp(c.re, 'i').test(src), ex.id + ' : « ' + c.label + ' » non reconnu dans le corrigé'));
+    const r = globalThis.ORPHEUS.scanner.scanner(ex, ex.solution.map((s) => s.lines.join('\n')).join('\n'));
+    r.resultats.forEach((c) => assert.ok(c.ok, ex.id + ' : « ' + c.label + ' » non reconnu dans le corrigé'));
+    assert.deepEqual(r.pieges, [], ex.id + ' : piège signalé à tort dans le corrigé');
     const lines = [].concat(...ex.solution.map((s) => s.lines));
     (ex.distractors || []).forEach((d) => assert.ok(!lines.includes(d), ex.id + ' : la ligne piège « ' + d + ' » est aussi dans le corrigé'));
   });

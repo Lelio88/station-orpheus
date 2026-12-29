@@ -11,6 +11,8 @@
  * Chaque scène glisse une vraie consigne de révision : le récit sert l'examen.
  * Invariants :
  *   - un plan sans `who` est muet et porte une durée `dur` (secondes) ;
+ *   - la graphie envoyée à la synthèse (« Orpheus » mal prononcé, mots anglais) se règle dans
+ *     le lexique de tools/gen-voices.mjs, jamais dans le texte affiché ;
  *   - après toute modification d'une réplique, relancer
  *     `node tools/gen-voices.mjs` pour régénérer le doublage ;
  *   - une scène de transition (tr-…, puis « final ») par mission de js/data/campaign.js.
@@ -37,7 +39,7 @@
     {
       id: 'prologue', title: 'Prologue · Tempête', place: 'Orbite de transfert · 03 h 12, heure de bord', trigger: 'Premier lancement',
       beats: [
-        m(4, 'title', { big: 'STATION ORPHEUS', sub: 'Orbite de transfert · quatre jours avant la fenêtre de saut' }, 'drone'),
+        m(4, 'title', { big: 'STATION ORPHEUS', sub: 'Orbite de transfert · avant la fenêtre de saut' }, 'drone'),
         b('vega', 'Alerte. Front de particules solaires en approche. Impact dans cinq secondes.', 'storm', { alarm: true }),
         m(2.4, 'storm', { alarm: true, impact: true }, 'impact'),
         b('cadet', 'Ah… ma tête. VEGA ? VEGA, tu m\'entends ?', 'cockpit', { alarm: true }),
@@ -55,9 +57,9 @@
     {
       id: 'codex', title: 'Les Archives', place: 'Pont C · Archives de VEGA', trigger: 'Ouverture des Archives (campagne)',
       beats: [
-        b('vega', 'Voici mes Archives. Quinze chapitres de cours, de la machine virtuelle aux patrons de conception. La tempête les a mélangés.', 'archives'),
+        b('vega', 'Voici mes Archives. Vingt et un chapitres de cours, de la machine virtuelle aux lambdas. La tempête les a mélangés.', 'archives'),
         b('rouille', 'Une classe abstraite, une interface… c\'est pareil, non ? Écris ça sur ta copie, cadet.', 'rust', { lines: ['abstract class Module { }', 'interface Alimentable { }', '// « c\'est pareil »'] }),
-        b('cadet', 'Non. Une classe abstraite peut avoir des attributs et un constructeur. Une interface, c\'est un contrat.', 'archives', { sort: true }),
+        b('cadet', 'Non. Une classe abstraite a des attributs et un constructeur. Une interface, c\'est un contrat, sans état.', 'archives', { sort: true }),
         b('vega', 'Exactement. Chaque chapitre se termine par un test de mémoire. Réussis-le, et le chapitre est restauré.', 'archives', { sort: true, lit: true }),
       ],
     },
@@ -83,7 +85,7 @@
     {
       id: 'forge', title: 'La Forge', place: 'Pont D · Forge', trigger: 'Ouverture de la Forge (campagne)',
       beats: [
-        b('vega', 'La Forge. Ici, on n\'assemble pas des pièces toutes faites : on écrit le code à la main, comme sur ta copie.', 'forge'),
+        b('vega', 'La Forge. Ici, on apprend à écrire le code à la main, comme sur ta copie.', 'forge'),
         b('cadet', 'Des tableaux, des boucles, des classes… et plus tard les patrons de conception.', 'forge', { type: true }),
         b('rouille', 'Visiteur, Composite, Décorateur… Le Visiteur revient dans cinq annales. Tu trembles déjà.', 'rust', { lines: ['interface Visiteur {', '  void visiter(Moteur m);', '  void visiter(Coque c);', '}'] }),
         b('vega', 'Chaque chose en son temps. Pour chaque exercice : lis les points clés, assemble le code, puis rédige-le seul. Le scanner vérifiera ce que le correcteur cherche.', 'forge', { type: true, sparks: true }),
@@ -220,7 +222,7 @@
     {
       id: 'tr-point-col', title: 'Cartographie restaurée', place: 'Orpheus · Vue extérieure', trigger: 'Réussir la mission « cartographie »',
       beats: [
-        b('vega', 'La cartographie revient. Figure est abstraite : elle a un attribut et une méthode concrète, ce qu\'une interface ne pourrait pas avoir.', 'station', { lit: 3 }),
+        b('vega', 'La cartographie revient. Figure est abstraite : elle garde un attribut propre à chaque figure, ce qu\'une interface ne pourrait pas faire.', 'station', { lit: 3 }),
         b('rouille', 'Un tableau de taille fixe pour ranger tes cartes ? Il débordera, cadet. Il déborde toujours.', 'rust', { lines: ['Carte[] main = new Carte[52];', 'main[52] = c;', '// ArrayIndexOutOfBounds'] }),
         b('vega', 'D\'où les collections : List, Set, Map et Queue. Chapitre dix.', 'archives', { sort: true }),
       ],

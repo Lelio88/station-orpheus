@@ -14,6 +14,15 @@
   const E = root.VerdictEngine;
   let timer = null;
 
+  /** Épreuve en cours, gardée dans l'onglet : recharger la page ne fait pas perdre le chrono. */
+  const CLE = 'orpheus-saut';
+  const encours = {
+    lire(id) { try { const e = JSON.parse(root.sessionStorage.getItem(CLE)); return e && e.id === id && e.left > 0 ? e : null; } catch (e) { return null; } },
+    ecrire(e) { try { root.sessionStorage.setItem(CLE, JSON.stringify(e)); } catch (err) { /* stockage indisponible : le chrono ne survit pas au rechargement */ } },
+    vider() { try { root.sessionStorage.removeItem(CLE); } catch (e) { /* rien à vider */ } },
+  };
+  const horloge = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+
   function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
   root.addEventListener('hashchange', stopTimer);
 
@@ -62,6 +71,7 @@
 
   function correction(ex, mount) {
     mount.innerHTML = '';
+    encours.vider();
     const checks = [];
     const sections = ex.parts.map((part) => h('section', { class: 'panel' }, h('h2', null, part.title),
       part.questions.map((q) => {
@@ -110,11 +120,11 @@
       O.ui.table(['Partie', 'Barème', 'Temps conseillé'], ex.parts.map((pt) => [pt.title, '~' + pt.pts + ' pts', pt.minutes + ' min'])),
       runs.length ? p('Tes passages précédents : ' + runs.map((r) => String(r.score).replace('.', ',') + '/20').join(', ') + '.', 'dim') : null,
       O.ui.vega(ex.final ? 'Prends une copie et un stylo. Commence par les questions de cours, garde une heure pour le code, et dix minutes pour te relire. Le sujet est distribué sans corrigé : celui que tu verras est rédigé par VEGA d\'après le cours.' : 'Prends une copie et un stylo. Les étudiants des années précédentes disent que le médian est « difficile à finir niveau temps » : respecte le temps conseillé par partie.'),
-      h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: launch }, 'Lancer le saut (' + hours(ex.duration) + ')'), h('button', { class: 'btn ghost', type: 'button', onclick: () => correction(ex, mount) }, 'Aller directement à la correction'))));
+      h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => launch(ex.duration * 60) }, 'Lancer le saut (' + hours(ex.duration) + ')'), encours.lire(ex.id) ? h('button', { class: 'btn', type: 'button', onclick: () => launch(encours.lire(ex.id).left) }, 'Reprendre à ' + horloge(encours.lire(ex.id).left)) : null, h('button', { class: 'btn ghost', type: 'button', onclick: () => correction(ex, mount) }, 'Aller directement à la correction'))));
 
-    function launch() {
+    function launch(depart) {
       mount.innerHTML = '';
-      let left = ex.duration * 60;
+      let left = depart;
       let paused = false;
       const t = h('span', { class: 'timer', role: 'timer', 'aria-live': 'off' });
       const pause = h('button', { class: 'btn small ghost', type: 'button' }, 'Pause');
@@ -122,9 +132,8 @@
       const end = h('button', { class: 'btn small primary', type: 'button' }, 'Terminer et corriger');
       end.addEventListener('click', () => { stopTimer(); correction(ex, mount); window.scrollTo(0, 0); });
       const draw = () => {
-        const m = Math.floor(left / 60);
-        const s = left % 60;
-        t.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        t.textContent = horloge(left);
+        encours.ecrire({ id: ex.id, left });
       };
       draw();
       timer = setInterval(() => {

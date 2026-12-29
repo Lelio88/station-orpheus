@@ -185,12 +185,12 @@
     {
       id: 'n7', q: '« Voiture implémente l\'interface Pilotable. » Quel dessin est correct ?',
       c: [{ uml: pair('Voiture', 'Pilotable', { kind: 'realize' }, { vertical: true, bKind: 'interface' }) }, { uml: pair('Voiture', 'Pilotable', { kind: 'inherit' }, { vertical: true, bKind: 'interface' }) }, { uml: pair('Pilotable', 'Voiture', { kind: 'realize' }, { vertical: true, aKind: 'interface' }) }, { uml: pair('Voiture', 'Pilotable', { kind: 'dep' }, { vertical: true, bKind: 'interface' }) }],
-      a: 0, why: 'Pointillé + triangle vide, qui part de la classe et pointe vers l\'interface. Le trait plein serait un héritage ; la flèche ouverte une dépendance ; le troisième dessin est à l\'envers.',
+      a: 0, why: 'Pointillé + triangle vide, qui part de la classe et pointe vers l\'interface. Le trait plein serait un héritage ; la flèche ouverte une dépendance. Et si la flèche part de Pilotable, le dessin est à l\'envers.',
     },
     {
       id: 'n8', q: '« Livre est un type d\'Article. » Quel dessin est correct ?',
       c: [{ uml: pair('Article', 'Livre', { kind: 'inherit' }, { vertical: true }) }, { uml: pair('Livre', 'Article', { kind: 'inherit' }, { vertical: true }) }, { uml: pair('Livre', 'Article', { kind: 'realize' }, { vertical: true }) }, { uml: pair('Livre', 'Article', { kind: 'navig', m2: '1' }, { vertical: true }) }],
-      a: 1, why: 'Le triangle touche la **mère** (Article) ; il part de la fille (Livre). Le premier dessin dirait « Article hérite de Livre ».',
+      a: 1, why: 'Le triangle touche la **mère** (Article) ; il part de la fille (Livre). Triangle du côté de Livre, on lirait « Article hérite de Livre ».',
     },
     {
       id: 'n9', q: '« Supprimer le panier supprime aussi ses articles. » Quel dessin est correct ?',
