@@ -1,6 +1,6 @@
 /**
  * hub.js — Le pont de la station : mission de campagne en cours, compte à
- * rebours du médian, carte des six modules, et le Journal de bord (récit,
+ * rebours de l'examen, carte des six modules, et le Journal de bord (récit,
  * salle de projection, badges, réglages).
  *
  * Les modules pas encore ouverts par la campagne (core/campaign.js)
@@ -60,7 +60,7 @@
 
     const daysLabel = days === null ? '—' : days > 1 ? 'J-' + days : days === 1 ? 'Demain' : days === 0 ? 'Aujourd\'hui' : 'Passé';
     const mission = h('section', { class: 'panel chamfer mission' },
-      h('span', { class: 'eyebrow' }, 'Fenêtre de saut · médian LO02'),
+      h('span', { class: 'eyebrow' }, 'Fenêtre d\'atterrissage · final LO02'),
       h('div', { class: 'row between' },
         h('div', { class: 'big' }, daysLabel),
         h('a', { class: 'btn small ghost', href: '#journal' }, 'Journal de bord')),
@@ -69,7 +69,7 @@
     const map = h('section', { class: 'panel chamfer station-map' },
       h('span', { class: 'eyebrow' }, 'Carte de la station Orpheus'),
       ringSvg(m),
-      p('Chaque module correspond à une partie du médian. Vert : réparé. Ambre : en cours. Rouge : hors service.', 'faint'));
+      p('Chaque module correspond à une partie de l\'examen. Vert : réparé. Ambre : en cours. Rouge : hors service.', 'faint'));
 
     const cards = ORDER.map((k, i) => {
       const md = L.modules[k];
@@ -79,19 +79,19 @@
           h('span', { class: 'eyebrow' }, 'Module ' + String(i + 1).padStart(2, '0') + ' · verrouillé'),
           h('h3', null, md.name),
           h('p', { class: 'sub' }, 'S\'ouvre avec la mission ' + (O.campaign.opener(k) + 1) + ' de la campagne.'),
-          h('p', { class: 'exam-part' }, 'Médian : ' + md.part));
+          h('p', { class: 'exam-part' }, 'Examen : ' + md.part));
       }
       return h('a', { class: 'module chamfer', href: '#' + md.route },
         h('span', { class: 'status-light ' + (x >= 0.75 ? 'on' : x >= 0.3 ? 'mid' : '') }),
         h('span', { class: 'eyebrow' }, 'Module ' + String(i + 1).padStart(2, '0')),
         h('h3', null, md.name),
         h('p', { class: 'sub' }, md.sub),
-        h('p', { class: 'exam-part' }, 'Médian : ' + md.part),
+        h('p', { class: 'exam-part' }, 'Examen : ' + md.part),
         O.ui.powerBar(x));
     });
 
     O.util.add(view, 
-      h('div', { class: 'page-head' }, h('span', { class: 'eyebrow' }, 'Pont de commandement'), h('h1', null, 'Six modules à réparer avant le saut')),
+      h('div', { class: 'page-head' }, h('span', { class: 'eyebrow' }, 'Pont de commandement'), h('h1', null, 'Six modules à réparer avant l\'atterrissage')),
       O.campaign.panel(),
       h('div', { class: 'bridge' }, mission, map),
       h('div', { class: 'modules' }, cards));
@@ -101,7 +101,7 @@
     const s = O.store.state;
     const r = O.store.rankOf(s.xp);
     O.util.add(view, 
-      O.ui.pageHead('Journal de bord', 'Mémoires de VEGA', 'Les fragments se déchiffrent à mesure que tu montes en grade. Les badges récompensent les habitudes qui paient le jour du médian.'),
+      O.ui.pageHead('Journal de bord', 'Mémoires de VEGA', 'Les fragments se déchiffrent à mesure que tu montes en grade. Les badges récompensent les habitudes qui paient le jour de l\'examen.'),
       h('section', { class: 'panel' },
         h('div', { class: 'row between' },
           h('div', null, h('span', { class: 'eyebrow' }, 'Grade'), h('h2', null, r.name)),
@@ -122,7 +122,7 @@
         h('div', { class: 'badges' }, O.badges.list.map((b) => h('div', { class: 'badge' + (s.badges[b.id] ? '' : ' locked') },
           h('span', { class: 'sym' }, b.sym), h('b', null, b.name), h('span', { class: 'dim' }, b.desc))))),
       h('section', { class: 'panel' }, h('h2', null, 'Réglages'),
-        h('label', { class: 'stack', for: 'exam-date' }, h('span', null, 'Date du médian'),
+        h('label', { class: 'stack', for: 'exam-date' }, h('span', null, 'Date de l\'examen'),
           h('input', { type: 'date', id: 'exam-date', value: s.examDate, onchange: (e) => O.store.update((st) => { st.examDate = e.target.value; }) })),
         h('label', { class: 'stack', for: 'cadet-name' }, h('span', null, 'Nom de cadet'),
           h('input', { type: 'text', id: 'cadet-name', value: s.name, maxlength: 30, onchange: (e) => O.store.update((st) => { st.name = e.target.value.trim(); }) })),

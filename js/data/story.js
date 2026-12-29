@@ -8,7 +8,7 @@
  *
  * Choix : les répliques ne prononcent jamais le nom saisi par l'utilisateur
  * (le doublage est pré-généré) ; on dit « cadet » ou le grade.
- * Chaque scène glisse une vraie consigne de révision : le récit sert le médian.
+ * Chaque scène glisse une vraie consigne de révision : le récit sert l'examen.
  * Invariants :
  *   - un plan sans `who` est muet et porte une durée `dur` (secondes) ;
  *   - après toute modification d'une réplique, relancer
@@ -335,21 +335,150 @@
       ],
     },
     {
-      id: 'final', title: 'Fenêtre ouverte', place: 'Orpheus · Fenêtre de saut', trigger: 'Réussir la dernière mission',
+      id: 'tr-saut', title: 'Fenêtre ouverte', place: 'Orpheus · Fenêtre de saut', trigger: 'Réussir la mission « médian A24 »',
       beats: [
         b('vega', 'Toutes mes mémoires sont restaurées. La Rouille n\'a plus aucune ligne où se cacher.', 'station', { lit: 6 }),
         b('delaunay', 'Orpheus, nous vous recevons cinq sur cinq. Cadet, la fenêtre est à vous.', 'radio'),
         b('cadet', 'Merci, VEGA. Je n\'y serais pas arrivé sans toi.', 'cockpit', { calm: true }),
         b('vega', 'Tu n\'as plus besoin de moi pour le saut. Relis tes définitions, dors bien. Et le jour J, écris lisiblement : le correcteur ne fera aucun effort de lecture.', 'gate', { open: 1 }),
-        m(4.5, 'title', { big: 'MISSION ACCOMPLIE', sub: 'Garde le sujet A25 pour la veille, en conditions réelles' }, 'level'),
+        m(4.5, 'title', { big: 'SAUT RÉUSSI', sub: 'Acte II : l\'atterrissage, sur le programme de toute l\'année' }, 'level'),
+      ],
+    },
+    // ---------------------------------------------------------- Acte II : le final
+    {
+      id: 'acte2', title: 'Acte II · L\'atterrissage', place: 'Orbite terrestre · Approche finale', trigger: 'Lancer l\'acte II de la campagne',
+      beats: [
+        m(4, 'title', { big: 'ACTE II', sub: 'L\'atterrissage · final LO02, toute l\'année au programme' }, 'drone'),
+        b('vega', 'Cadet, la Terre est en vue. Mais la Rouille a profité du voyage pour changer de méthode.', 'station', { lit: 3 }),
+        b('rouille', 'Une seule Rouille, tu savais la combattre. Maintenant, je m\'exécute dans plusieurs fils à la fois. Essaie donc de tous les attraper.', 'rust', { lines: ['for (int i = 0; i < 100; i++) {', '  new Thread(new Rouille()).start();', '}'] }),
+        b('delaunay', 'Orpheus, ici Kourou. La fenêtre d\'atterrissage dure deux heures, documents interdits. Tout le programme de l\'année est à bord.', 'countdown', { from: 7200 }),
+        b('vega', 'Exceptions, threads, événements, flux, lambdas : cinq systèmes à restaurer. Puis deux atterrissages simulés. On commence par les exceptions.', 'archives', { sort: true }),
       ],
     },
     {
-      id: 'veille', title: 'La veille du saut', place: 'Liaison Kourou-Orbital · J-1', trigger: 'La veille du médian',
+      id: 'tr-exceptions', title: 'Alarmes rétablies', place: 'Pont C · Archives', trigger: 'Réussir la mission « exceptions »',
+      beats: [
+        b('vega', 'Les alarmes de la station fonctionnent à nouveau. Chaque méthode a le choix : traiter le problème, ou prévenir celle qui l\'a appelée.', 'archives', { lit: true }),
+        b('delaunay', 'Alors déclenchez-en une vraie, pour voir. Le cœur d\'un coureur s\'emballe : levez l\'exception, et propagez-la.', 'radio'),
+      ],
+    },
+    {
+      id: 'tr-exc-course', title: 'Alerte propagée', place: 'Pont D · Forge', trigger: 'Réussir la mission « lever et propager »',
+      beats: [
+        b('vega', 'Reçu cinq sur cinq. Throw dans le corps, throws dans la signature : l\'alerte est remontée jusqu\'au pont.', 'code', { lines: ['void analyserMesures() throws CourseMalGereeException {', '  if (nbreEtatViolet > 5) {', '    throw new CourseMalGereeException("…");', '  }', '}'], fix: 0 }),
+        b('rouille', 'Tu cries à l\'aide avec élégance. Mais qui t\'entendra, si tous mes fils parlent en même temps ?', 'rust', { lines: ['Thread-0 : grrr', 'Thread-7 : grrr', 'Thread-3 : grrr'] }),
+      ],
+    },
+    {
+      id: 'tr-threads', title: 'Fils démêlés', place: 'Pont C · Archives', trigger: 'Réussir la mission « programmation concurrente »',
+      beats: [
+        b('vega', 'Synchronized pour passer chacun son tour, wait et notifyAll pour coopérer. Avec ça, plusieurs systèmes peuvent travailler ensemble sans se marcher dessus.', 'archives', { lit: true }),
+        b('delaunay', 'Bien. Mettez un véhicule en service, et laissez-le rouler tout seul.', 'radio'),
+      ],
+    },
+    {
+      id: 'tr-vehicule-run', title: 'Véhicule autonome', place: 'Hangar · Piste d\'essai', trigger: 'Réussir la mission « véhicule autonome »',
+      beats: [
+        b('vega', 'Il roule. Tu as appelé start, pas run : c\'est toute la différence entre un pilote et un passager.', 'code', { lines: ['public void miseEnService() {', '  this.enService = true;', '  new Thread(this).start();', '}'], fix: 2 }),
+        b('cadet', 'Et si deux véhicules veulent la même place ?', 'cockpit'),
+        b('vega', 'Alors il faut un four à pizza. Fais-moi confiance.', 'vega'),
+      ],
+    },
+    {
+      id: 'tr-four', title: 'Four partagé', place: 'Cuisine de bord · Four ancestral', trigger: 'Réussir la mission « four »',
+      beats: [
+        b('vega', 'Une pizza à la fois, et personne ne se brûle. Ce modèle revient dans presque tous les finals : le four, la borne, le jouet, c\'est le même programme.', 'reactor', { rust: 0.6 }),
+        b('rouille', 'Mes fils… ils attendent leur tour. Qui leur a appris la politesse ?', 'rust', { lines: ['while (pizza != null) {', '  wait();', '}'], fade: true }),
+      ],
+    },
+    {
+      id: 'tr-evenements', title: 'Écouteurs branchés', place: 'Pont C · Archives', trigger: 'Réussir la mission « événements et MVC »',
+      beats: [
+        b('vega', 'Modèle, Vue, Contrôleur : les données, l\'affichage, et celui qui traduit les gestes du pilote. Le tableau de bord se rallume.', 'station', { lit: 4 }),
+        b('delaunay', 'Vérifiez vos signes vitaux, cadet. Branchez la montre sur le cœur.', 'radio'),
+      ],
+    },
+    {
+      id: 'tr-monitoring', title: 'Signes vitaux observés', place: 'Infirmerie · Moniteur cardiaque', trigger: 'Réussir la mission « montre »',
+      beats: [
+        b('vega', 'Ton cœur bat à soixante. Et je le sais sans te le demander toutes les secondes : c\'est lui qui me prévient quand il change.', 'code', { lines: ['if (nouvelle != ancienne) {', '  setChanged();', '  notifyObservers();', '}'], fix: 1 }),
+        b('delaunay', 'Parfait. Il nous faut maintenant la boîte noire. Tout ce que la station a vécu doit pouvoir être sauvegardé.', 'radio'),
+      ],
+    },
+    {
+      id: 'tr-flux', title: 'Canaux ouverts', place: 'Pont C · Archives', trigger: 'Réussir la mission « entrées et sorties »',
+      beats: [
+        b('vega', 'Des octets, des caractères, dans un sens ou dans l\'autre. Quatre classes mères, et tout le reste vient les décorer.', 'archives', { lit: true }),
+        b('cadet', 'Et pour sauvegarder un objet entier ?', 'cockpit'),
+        b('vega', 'On le sérialise. Une interface sans aucune méthode, et deux appels. Va la forger.', 'vega'),
+      ],
+    },
+    {
+      id: 'tr-serialisation', title: 'Boîte noire sauvegardée', place: 'Pont D · Forge', trigger: 'Réussir la mission « boîte noire »',
+      beats: [
+        b('vega', 'Sauvegarde terminée. J\'ai déclaré mes cauchemars transient : ils ne reviendront pas au redémarrage.', 'memory', { n: 9 }),
+        b('delaunay', 'Joli. Il vous reste un dernier dialecte à apprendre, Orpheus. Les ingénieurs l\'appellent lambda.', 'radio'),
+      ],
+    },
+    {
+      id: 'tr-lambdas', title: 'Dialecte lambda décodé', place: 'Pont C · Archives', trigger: 'Réussir la mission « lambdas »',
+      beats: [
+        b('rouille', 'Une flèche, deux paramètres, et plus une accolade où me cacher. C\'est petit. C\'est mesquin.', 'rust', { lines: ['(a, b) -> a + b'], fade: true }),
+        b('vega', 'Les cinq systèmes sont restaurés. Reste à les assembler, comme au final. On commence par le plan d\'une pizzeria.', 'blueprint', { mult: true }),
+      ],
+    },
+    {
+      id: 'tr-francesco', title: 'Plan de la pizzeria', place: 'Pont B · Bureau des plans', trigger: 'Réussir la mission « Chez Francesco »',
+      beats: [
+        b('vega', 'Le plan est complet. Regarde le décorateur : il est une pizza, et il en contient une. Deux liens vers la même classe.', 'blueprint', { mult: true }),
+        b('delaunay', 'J\'ai faim, Orpheus. Passez au code.', 'radio'),
+      ],
+    },
+    {
+      id: 'tr-pizza', title: 'Pizza décorée', place: 'Cuisine de bord', trigger: 'Réussir la mission « pizza »',
+      beats: [
+        b('vega', 'Pâte américaine, tomate, poulet, curry. Neuf euros soixante-dix, dix minutes de cuisson. Le compte est bon.', 'forge', { sparks: true }),
+        b('cadet', 'Du curry sur une pizza… la Rouille, c\'était peut-être le chef.', 'cockpit', { calm: true }),
+      ],
+    },
+    {
+      id: 'tr-methode', title: 'Procédure d\'atterrissage', place: 'Pont A · Passerelle', trigger: 'Réussir la mission « méthode du final »',
+      beats: [
+        b('vega', 'Tu sais maintenant ce qui revient chaque année, et comment reconnaître une question à sa formulation.', 'map', { light: 5 }),
+        b('delaunay', 'Reconnaître ne suffit pas. Il faut rédiger. Douze questions de cours, avec vos mots, sans regarder.', 'radio'),
+      ],
+    },
+    {
+      id: 'tr-mem-final', title: 'Douze réponses gravées', place: 'Noyau · Mémoire de VEGA', trigger: 'Réussir la mission « douze questions »',
+      beats: [
+        b('vega', 'Douze réponses, écrites de ta main. Le jour du final, ce sont les premiers points que tu prendras.', 'memory', { n: 12 }),
+        b('delaunay', 'Alors on simule. Deux heures, une copie, un stylo. Personne ne vous parlera pendant la descente.', 'countdown', { from: 7200 }),
+      ],
+    },
+    {
+      id: 'tr-final-a23', title: 'Première descente', place: 'Haute atmosphère', trigger: 'Réussir la mission « final A23 »',
+      beats: [
+        b('vega', 'Première descente réussie. Relis les questions où tu as perdu des points, tant qu\'elles sont fraîches.', 'gate', { open: 0.6 }),
+        b('rouille', 'Il ne me reste… qu\'un seul fil…', 'rust', { lines: ['Thread-0 : join()'], fade: true }),
+        b('vega', 'Encore un sujet, le plus récent. Après celui-là, on rentre.', 'cockpit', { calm: true }),
+      ],
+    },
+    {
+      id: 'final', title: 'Atterrissage', place: 'Terre · Piste de Kourou', trigger: 'Réussir la dernière mission',
+      beats: [
+        b('delaunay', 'Orpheus, vous êtes sur l\'axe. Trains sortis. Contact.', 'radio'),
+        b('vega', 'Tous les fils sont terminés. La Rouille n\'a plus aucun processus à bord.', 'station', { lit: 6 }),
+        b('cadet', 'On est rentrés.', 'cockpit', { calm: true }),
+        b('vega', 'Pour le vrai final, tu connais la procédure : le cours d\'abord, une heure pour le code, dix minutes pour relire. Et écris lisiblement.', 'gate', { open: 1 }),
+        m(4.5, 'title', { big: 'ATTERRISSAGE RÉUSSI', sub: 'Une carte de cours par jour jusqu\'à l\'examen' }, 'level'),
+      ],
+    },
+    {
+      id: 'veille', title: 'La veille du saut', place: 'Liaison Kourou-Orbital · J-1', trigger: 'La veille de l\'examen',
       beats: [
         m(1, 'radio', { static: true }, 'radio'),
         b('delaunay', 'Orpheus, la fenêtre s\'ouvre demain. Dernière consigne : pas de nouveau chapitre ce soir.', 'radio'),
-        b('vega', 'Refais un sujet en conditions réelles si tu ne l\'as pas encore fait, relis les pièges du Réacteur, puis repose-toi. Un cerveau reposé compile mieux.', 'gate', { open: 0.9 }),
+        b('vega', 'Relis tes cartes de cours et le chapitre vingt et un, celui qui résume ce qui tombe à chaque fois. Puis repose-toi. Un cerveau reposé compile mieux.', 'gate', { open: 0.9 }),
         b('cadet', 'Compris. Demain, on rentre à la maison.', 'cockpit', { calm: true }),
       ],
     },

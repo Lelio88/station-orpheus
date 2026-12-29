@@ -2,7 +2,7 @@
  * saut.js — Module « Simulateur de saut » : examens blancs complets.
  *
  * Déroulé : briefing (durée, temps conseillé par partie) → sujet affiché avec
- * chronomètre de 1 h 30, réponses sur papier → correction question par
+ * chronomètre (1 h 30 au médian, 2 h au final), réponses sur papier → correction question par
  * question : corrigé + points de barème à cocher → note sur 20 enregistrée.
  * Les corrigés réutilisent les autres modules : réponses du moteur pour les
  * cas (dossier), solution de la Forge, plan du Bureau, carte de la Mémoire.
@@ -16,6 +16,9 @@
 
   function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
   root.addEventListener('hashchange', stopTimer);
+
+  /** 90 → « 1 h 30 », 120 → « 2 h ». */
+  function hours(min) { return Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + String(min % 60).padStart(2, '0') : ''); }
 
   function resolve(q) {
     const card = q.card ? O.data.flashcards.find((c) => c.id === q.card) : null;
@@ -100,14 +103,14 @@
     if (!ex) { list(view); return; }
     stopTimer();
     const mount = h('div', { class: 'stack' });
-    O.util.add(view, O.ui.pageHead('Simulateur de saut', ex.title, 'Conditions réelles : documents interdits, 1 h 30, réponses sur papier. Le chronomètre tourne dès le lancement.', 'saut'), mount);
+    O.util.add(view, O.ui.pageHead('Simulateur de saut', ex.title, 'Conditions réelles : documents interdits, ' + hours(ex.duration) + ', réponses sur papier. Le chronomètre tourne dès le lancement.', 'saut'), mount);
     const runs = O.store.state.exams[ex.id] || [];
     O.util.add(mount, h('section', { class: 'panel chamfer' },
       h('span', { class: 'eyebrow' }, 'Plan de vol'),
       O.ui.table(['Partie', 'Barème', 'Temps conseillé'], ex.parts.map((pt) => [pt.title, '~' + pt.pts + ' pts', pt.minutes + ' min'])),
       runs.length ? p('Tes passages précédents : ' + runs.map((r) => String(r.score).replace('.', ',') + '/20').join(', ') + '.', 'dim') : null,
-      O.ui.vega('Prends une copie et un stylo. Les étudiants des années précédentes disent que le médian est « difficile à finir niveau temps » : respecte le temps conseillé par partie.'),
-      h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: launch }, 'Lancer le saut (1 h 30)'), h('button', { class: 'btn ghost', type: 'button', onclick: () => correction(ex, mount) }, 'Aller directement à la correction'))));
+      O.ui.vega(ex.final ? 'Prends une copie et un stylo. Commence par les questions de cours, garde une heure pour le code, et dix minutes pour te relire. Le sujet est distribué sans corrigé : celui que tu verras est rédigé par VEGA d\'après le cours.' : 'Prends une copie et un stylo. Les étudiants des années précédentes disent que le médian est « difficile à finir niveau temps » : respecte le temps conseillé par partie.'),
+      h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: launch }, 'Lancer le saut (' + hours(ex.duration) + ')'), h('button', { class: 'btn ghost', type: 'button', onclick: () => correction(ex, mount) }, 'Aller directement à la correction'))));
 
     function launch() {
       mount.innerHTML = '';
@@ -138,15 +141,20 @@
   function list(view) {
     const st = O.store.state.exams;
     O.util.add(view, 
-      O.ui.pageHead('Module 06 · Simulateur de saut', 'Les vrais sujets, en conditions réelles', 'Cinq médians complets (A21 à A25), dans l\'ordre du plus récent. Fais-les sur papier, chronométré, puis corrige-toi point par point.'),
-      h('div', { class: 'list' }, O.data.exams.map((ex) => {
+      O.ui.pageHead('Module 06 · Simulateur de saut', 'Les vrais sujets, en conditions réelles', 'Quatre finals (A21 à A24) et cinq médians (A21 à A25). Fais-les sur papier, chronométré, puis corrige-toi point par point.'),
+      h('h2', null, 'Finals · 2 h'), section(O.data.exams.filter((ex) => ex.final)),
+      h('h2', null, 'Médians · 1 h 30'), section(O.data.exams.filter((ex) => !ex.final)),
+      O.ui.vega('Conseil de vol : garde le final A24, le plus récent, pour la fin des révisions, en conditions réelles.'));
+
+    function section(exams) {
+      return h('div', { class: 'list' }, exams.map((ex) => {
         const runs = st[ex.id] || [];
         const best = runs.reduce((m, r) => Math.max(m, r.score), 0);
         return h('a', { class: 'list-item', href: '#saut--' + ex.id },
           h('div', { class: 'l' }, h('span', { class: 't' }, ex.title), h('span', { class: 'meta' }, ex.parts.map((pt) => pt.title.replace(/^[IV]+\.\s*/, '')).join(' · '))),
           runs.length ? h('span', { class: 'pill-score ' + O.util.scoreClass(best / 20) }, String(best).replace('.', ',') + ' / 20') : h('span', { class: 'tag' }, 'Jamais tenté'));
-      })),
-      O.ui.vega('Conseil de vol : garde au moins un sujet (A25, le plus récent) pour la veille de l\'examen, en conditions réelles.'));
+      }));
+    }
   }
 
   O.modes = O.modes || {};

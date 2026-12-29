@@ -26,7 +26,7 @@
     const L = O.data.patternLessons;
     const seen = (O.store.state.learn || {}).lus || {};
     O.util.add(mount, 
-      O.ui.vega(['Un patron de conception, c\'est une **solution type à un problème qui revient souvent**. Au médian, il est toujours expliqué dans l\'énoncé : ton travail est de **reconnaître sa structure** et de l\'écrire.', 'Pour chaque patron : le problème qu\'il résout, une image pour le retenir, les rôles, le diagramme de classes, **un diagramme de séquence qui montre qui appelle qui**, le squelette de code et les erreurs classiques.']),
+      O.ui.vega(['Un patron de conception, c\'est une **solution type à un problème qui revient souvent**. À l\'examen, il est toujours expliqué dans l\'énoncé : ton travail est de **reconnaître sa structure** et de l\'écrire.', 'Pour chaque patron : le problème qu\'il résout, une image pour le retenir, les rôles, le diagramme de classes, **un diagramme de séquence qui montre qui appelle qui**, le squelette de code et les erreurs classiques.']),
       O.ui.table(['Patron', 'Famille', 'En une phrase', 'Signature à repérer dans le code'], L.lessons.map((l) => [l.name, l.family, l.intention, SIGNATURE[l.id] || ''])),
       p('Familles : **création** (comment on fabrique les objets), **structure** (comment on assemble les classes), **comportement** (comment les objets se répartissent le travail).', 'dim'),
       h('div', { class: 'grid-3' }, L.lessons.map((l) => h('a', { class: 'module chamfer', href: '#forge--lecon-' + l.id },

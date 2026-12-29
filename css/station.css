@@ -280,6 +280,9 @@ code, pre, .mono, textarea, .uml-wrap text, .uml-glyph text { font-variant-ligat
 .uml-head-full { fill: #c3cdea; stroke: #c3cdea; }
 .uml-label { fill: var(--sodium); font: 600 12px var(--f-mono); }
 .uml-label.name { fill: var(--ink-dim); font-style: italic; font-weight: 400; }
+.uc-system { fill: none; stroke: #8fa3d6; stroke-width: 1.4; }
+.uc-actor { fill: none; stroke: #c3cdea; stroke-width: 1.6; }
+.uc-label-bg { fill: #0b1224; }
 
 .seq-actor { fill: #121c35; stroke: #8fa3d6; stroke-width: 1.2; }
 .seq-actor-t { fill: var(--ink); font: 600 12px var(--f-mono); text-decoration: underline; }

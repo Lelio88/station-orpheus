@@ -11,7 +11,7 @@ const path = require('node:path');
 globalThis.window = globalThis;
 const load = (f) => require(path.join(__dirname, '..', 'js', f));
 const E = load('engine/verdict-engine.js');
-['data/universes.js', 'data/lore.js', 'data/codex.js', 'data/flashcards.js', 'data/dossiers.js', 'data/uml.js', 'data/uml-lessons.js', 'data/seq-lessons.js', 'data/patterns-lessons.js', 'data/forge.js', 'data/exams.js'].forEach(load);
+['data/universes.js', 'data/lore.js', 'data/codex.js', 'data/codex-final.js', 'data/flashcards.js', 'data/flashcards-final.js', 'data/dossiers.js', 'data/uml.js', 'data/uml-final.js', 'data/uml-lessons.js', 'data/seq-lessons.js', 'data/patterns-lessons.js', 'data/forge.js', 'data/forge-final.js', 'data/exams.js', 'data/exams-final.js'].forEach(load);
 const D = globalThis.ORPHEUS.data;
 const U = globalThis.ORPHEUS.UNIVERSES;
 
@@ -143,7 +143,29 @@ test('les arêtes UML relient des classes existantes', () => {
   D.umlLessons.drill.filter((q) => q.uml).forEach((q) => diagrams.push([q.id, q.uml]));
   D.umlLessons.drill.forEach((q) => q.c.filter((c) => c.uml).forEach((c) => diagrams.push([q.id, c.uml])));
   diagrams.forEach(([id, d]) => {
-    const ids = new Set(d.classes.map((c) => c.id || c.name));
+    const nodes = d.cases ? d.cases.concat(d.actors) : d.classes;   // cas d'utilisation ou classes
+    const ids = new Set(nodes.map((c) => c.id || c.name));
     (d.edges || []).forEach((e) => assert.ok(ids.has(e.from) && ids.has(e.to), id + ' : arête ' + e.from + '→' + e.to));
+  });
+});
+
+test('finals : le total des questions fait celui de la partie, et chaque sujet est noté sur 20 en 2 h', () => {
+  const finals = D.exams.filter((x) => x.final);
+  assert.equal(finals.length, 4);
+  finals.forEach((ex) => {
+    ex.parts.forEach((pt) => assert.equal(pt.questions.reduce((a, q) => a + q.pts, 0), pt.pts, ex.id + ' ' + pt.title));
+    assert.equal(ex.parts.reduce((a, pt) => a + pt.pts, 0), 20, ex.id);
+    assert.ok(ex.parts.reduce((a, pt) => a + pt.minutes, 0) <= ex.duration, ex.id + ' : temps conseillé');
+    ex.parts.forEach((pt) => pt.questions.forEach((q) => assert.ok(q.answer || q.card || q.forge || q.plan, ex.id + ' ' + q.n + ' : corrigé')));
+  });
+});
+
+test('cas d\'utilisation : flèches connues, généralisation entre cas, acteurs reliés par une association', () => {
+  D.uml.plans.filter((p) => p.diagram.cases).forEach((p) => {
+    const actors = new Set(p.diagram.actors.map((a) => a.id));
+    p.diagram.edges.forEach((e) => {
+      assert.ok(['assoc', 'include', 'extend', 'gener'].includes(e.kind), p.id + ' : ' + e.kind);
+      assert.equal(e.kind === 'assoc', actors.has(e.from), p.id + ' : ' + e.from + '→' + e.to);
+    });
   });
 });

@@ -1,5 +1,5 @@
 /**
- * plans.js — Module « Bureau des plans » : partie UML du médian.
+ * plans.js — Module « Bureau des plans » : partie UML des examens.
  *
  * Trois onglets : Décodeur d'énoncé (phrase → modélisation), Traduction
  * UML ⇄ Java, Plans complets (énoncé d'annale, brouillon sur papier,
@@ -90,7 +90,7 @@
       h('ul', { class: 'checks' }, pl.rubric.map((r, i) => h('li', null, h('label', { for: 'rb-' + i }, boxes[i], h('span', null, r))))),
       h('div', { class: 'row' }, validate));
     O.util.add(view, 
-      O.ui.pageHead('Bureau des plans · ' + pl.src, pl.title, 'Lis l\'énoncé, souligne les indices, dessine sur papier. Compte 20 à 30 minutes comme au médian.', 'plans'),
+      O.ui.pageHead('Bureau des plans · ' + pl.src, pl.title, 'Lis l\'énoncé, souligne les indices, dessine sur papier. Compte 20 à 30 minutes comme à l\'examen.', 'plans'),
       h('section', { class: 'panel prose' }, h('span', { class: 'eyebrow' }, 'Énoncé'), pl.context.map((t) => p(t))),
       h('section', { class: 'panel chamfer' }, h('span', { class: 'eyebrow' }, 'Corrigé guidé'), stepsMount, h('div', { class: 'row' }, nextBtn), final));
   }
@@ -140,7 +140,7 @@
     const done = Object.keys(O.store.state.uml.notation || {}).length;
     const start = tab !== undefined ? tab : (done >= O.data.umlLessons.drill.length ? 1 : 0);
     O.util.add(view, 
-      O.ui.pageHead('Module 03 · Bureau des plans', 'Redessiner la station en UML', 'La partie II du médian (3 à 8 points) : un énoncé, un diagramme de classes. Ordre conseillé : apprendre la notation, puis décoder des phrases d\'énoncé, traduire UML ⇄ Java, et enfin refaire les plans complets des annales.'),
+      O.ui.pageHead('Module 03 · Bureau des plans', 'Redessiner la station en UML', 'La partie II des examens (2 à 8 points) : un énoncé, un diagramme de classes ou de cas d\'utilisation. Ordre conseillé : apprendre la notation, puis décoder des phrases d\'énoncé, traduire UML ⇄ Java, et enfin refaire les plans complets des annales.'),
       O.ui.tabs(['1 · Apprendre la notation', '2 · Décodeur d\'énoncé', '3 · Traduction UML ⇄ Java', '4 · Plans complets', 'Diagramme de séquence'], select, start),
       mount);
     select(start);

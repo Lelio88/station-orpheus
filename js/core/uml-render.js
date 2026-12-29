@@ -139,8 +139,9 @@
     }
   }
 
-  /** Renvoie un élément <div class="uml-wrap"> contenant le SVG. */
+  /** Renvoie un élément <div class="uml-wrap"> contenant le SVG (cas d'utilisation : voir usecase-render.js). */
   function render(diagram) {
+    if (diagram.cases) return O.usecase.render(diagram);
     const boxes = {};
     let maxX = 0;
     let maxY = 0;

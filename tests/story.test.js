@@ -44,11 +44,11 @@ test('décors, personnages et durées des plans muets', () => {
 test('scènes : identifiants uniques, ouverture de chaque module présente', () => {
   const ids = D.story.scenes.map((s) => s.id);
   assert.equal(new Set(ids).size, ids.length);
-  ['prologue', 'codex', 'reacteur', 'plans', 'forge', 'memoire', 'saut', 'veille', 'final'].forEach((id) => assert.ok(ids.includes(id), id));
+  ['prologue', 'codex', 'reacteur', 'plans', 'forge', 'memoire', 'saut', 'veille', 'acte2', 'final'].forEach((id) => assert.ok(ids.includes(id), id));
 });
 
 test('campagne : chaque mission a sa transition, un exercice existant et un score lisible', () => {
-  ['codex.js', 'dossiers.js', 'uml.js', 'uml-lessons.js', 'forge.js', 'exams.js', 'flashcards.js', 'campaign.js'].forEach((f) => require(path.join(root, 'js/data', f)));
+  ['codex.js', 'codex-final.js', 'dossiers.js', 'uml.js', 'uml-final.js', 'uml-lessons.js', 'forge.js', 'forge-final.js', 'exams.js', 'exams-final.js', 'flashcards.js', 'flashcards-final.js', 'campaign.js'].forEach((f) => require(path.join(root, 'js/data', f)));
   const ids = D.story.scenes.map((s) => s.id);
   const modules = ['codex', 'reacteur', 'plans', 'forge', 'memoire', 'saut'];
   const empty = { codex: {}, verdict: { dossiers: {} }, uml: { notation: {}, plans: {} }, forge: {}, flash: {}, exams: {} };
@@ -67,6 +67,7 @@ test('campagne : chaque mission a sa transition, un exercice existant et un scor
     if (route === 'saut') assert.ok(D.exams.some((x) => x.id === param), m.id + ' : sujet');
     assert.equal(m.score(empty), 0, m.id + ' : score nul au départ');
     assert.ok(m.goal && (m.hint || m.need === 1), m.id + ' : objectif et indice');
+    if (m.intro) assert.ok(ids.includes(m.intro), m.id + ' : introduction ' + m.intro);
     if (i === D.campaign.length - 1) assert.equal(m.scene, 'final');
   });
   modules.forEach((mod) => assert.ok(D.campaign.some((m) => m.module === mod), 'module jamais ouvert : ' + mod));
@@ -86,4 +87,13 @@ test('campagne : tout ce qui a été vu en TD et TP, et chaque patron des annale
   };
   Object.entries(need).forEach(([what, list]) => list.forEach((r) => assert.ok(routes.includes(r), what + ' : aucune mission vers ' + r)));
   assert.equal(new Set(D.campaign.map((m) => m.id)).size, D.campaign.length, 'identifiants de mission uniques');
+});
+
+test('campagne : l\'acte II suit l\'acte I sans retour et couvre les cours 7 à 11', () => {
+  const acts = D.campaign.map((m) => m.act || 1);
+  assert.deepEqual(acts, [...acts].sort(), 'aucune mission du médian après le début de l\'acte II');
+  assert.equal(D.campaign.find((m) => m.act === 2).intro, 'acte2');
+  const routes = D.campaign.filter((m) => m.act === 2).map((m) => m.route);
+  ['exceptions', 'threads', 'evenements', 'flux', 'lambdas'].forEach((c) => assert.ok(routes.includes('#codex--' + c), c));
+  ['F-A23', 'F-A24'].forEach((x) => assert.ok(routes.includes('#saut--' + x), x));
 });

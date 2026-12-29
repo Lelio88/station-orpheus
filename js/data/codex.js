@@ -5,7 +5,7 @@
  * POO avancée, Collections), Bases du langage, Environnement Java,
  * le TP 3 (Strategy, Visitor),
  * et les questions de cours des médians A09 → A25.
- * Le cours 7 (Exceptions) est hors du programme du médian A26 : pas de chapitre.
+ * Chapitres 01 à 14 (programme du médian) ; la suite de l'année est dans codex-final.js.
  * Les définitions reprennent la formulation du cours quand elle existe ;
  * les encadrés « Pour la copie » donnent la phrase à écrire le jour J.
  *

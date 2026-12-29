@@ -1,11 +1,13 @@
 /**
- * campaign.js — Les 30 missions de la campagne, dans l'ordre imposé.
+ * campaign.js — Les 46 missions de la campagne, dans l'ordre imposé :
+ * acte I (30 missions, programme du médian), acte II (16 missions, le final).
  *
  * Une mission = un exercice précis d'un module, une jauge de réussite lue
  * dans l'état sauvegardé (`score(state)` → 0..1), un indice de VEGA en cas
  * d'échec, et la scène de transition (story.js) jouée quand elle est réussie.
  * L'ordre suit celui des TP et TD (TP 1-2, TD 1 à TD 4), puis l'UML (classes
- * et séquences), puis les huit patrons des annales, et finit par un sujet complet.
+ * et séquences), puis les huit patrons des annales et un médian complet. L'acte II
+ * suit les cours 7 à 11, puis finit par deux finals complets.
  * Choix : le score lu est toujours le MEILLEUR score déjà enregistré par le
  * module ; la campagne n'a donc besoin d'aucun branchement dans les modules.
  * Invariants :
@@ -13,7 +15,9 @@
  *   - `scene` désigne une scène existante de story.js, propre à la mission ;
  *   - un module n'est accessible qu'à partir de sa première mission ;
  *   - changer l'ordre ou la liste : incrémenter VERSION dans core/campaign.js
- *     (la progression est alors revalidée, sans cinématique, d'après les scores).
+ *     (la progression est alors revalidée, sans cinématique, d'après les scores) ;
+ *     ajouter des missions à la fin ne l'exige pas ;
+ *   - `act: 2` sur les missions du final ; `intro` : scène jouée avant la première.
  * Exemple : O.data.campaign[0].score(O.store.state) → meilleur score au test du chapitre 01.
  */
 (function (root) {
@@ -137,10 +141,66 @@
       hint: 'Dans un foreach sur un tableau Animal[], la variable est de type Animal : seules les méthodes d\'Animal compilent, mais c\'est la version du type réel qui s\'exécute.',
     },
     {
-      id: 'x-A24', module: 'saut', title: 'Simuler le saut : médian A24', route: '#saut--X-A24', scene: 'final',
+      id: 'x-A24', module: 'saut', title: 'Simuler le saut : médian A24', route: '#saut--X-A24', scene: 'tr-saut',
       goal: 'Faire le sujet A24 complet en 1 h 30 sur papier, puis obtenir au moins 14/20 à la correction.',
       score: (s) => (s.exams['X-A24'] || []).reduce((m, r) => Math.max(m, r.score / r.max), 0),
       hint: 'Respecte le temps conseillé par partie et commence par ce que tu maîtrises. Repère ensuite les questions où tu as perdu le plus de points : la campagne t\'a appris où les retravailler.',
     },
-  ];
+  ].concat([
+    // ---- Acte II, le final : cours 7 (exceptions)
+    { ...chapter('c-exceptions', 'exceptions', '15', 'Restaurer le chapitre 15 : exceptions', 'tr-exceptions', 'Catch or Specify, throw, throws, finally',
+      'throw lève l\'exception dans le corps, throws la déclare dans la signature. Catch : je traite ici. Specify : je propage à l\'appelant. Les catch vont du plus spécifique au plus général.'), intro: 'acte2' },
+    forge('f-exc-course', 'exc-course', 'Lever et propager une exception', 'tr-exc-course', 'CourseMalGereeException et analyserMesures (A23)',
+      'La classe extends Exception et appelle super(message). La méthode a throws dans sa signature et throw new … dans un if, sans try/catch. Le troisième seuil est à l\'indice 2.'),
+    // ---- Cours 8 : programmation concurrente
+    chapter('c-threads', 'threads', '16', 'Restaurer le chapitre 16 : programmation concurrente', 'tr-threads', 'Runnable, synchronized, wait, notifyAll',
+      'start() crée le thread, run() seul non. synchronized : exclusion mutuelle. wait et notifyAll : synchronisation conditionnelle. wait libère le verrou, sleep le garde.'),
+    forge('f-vehicule-run', 'vehicule-run', 'Rendre un véhicule autonome', 'tr-vehicule-run', 'la classe Vehicule autonome (A22)',
+      'abstract class Vehicule implements Runnable. run() boucle tant que enService, tire un défaut avec nextInt(21), puis Thread.sleep(PERIODE) dans un try/catch. miseEnService() fait new Thread(this).start().'),
+    forge('f-four', 'four', 'Partager le four', 'tr-four', 'le Four producteur / consommateur (A24)',
+      'Deux méthodes synchronized. Déposer : while (pizza != null) wait(). Retirer : while (pizza == null) wait(). Chacune finit par notifyAll().'),
+    // ---- Cours 9 : événements et MVC
+    chapter('c-evenements', 'evenements', '17', 'Restaurer le chapitre 17 : événements et MVC', 'tr-evenements', 'Observateur, écouteurs, adaptateurs, MVC',
+      'Modèle : données et logique. Vue : affichage, notifiée par le modèle. Contrôleur : traduit les actions de l\'utilisateur. Un adaptateur fournit des méthodes vides à redéfinir.'),
+    forge('f-monitoring', 'monitoring', 'Brancher la montre sur le cœur', 'tr-monitoring', 'MonitoringPhysio, MonitoringCardio et la vue (A23)',
+      'MonitoringPhysio extends Observable. Quand la mesure change : setChanged() puis notifyObservers(). La vue implements Observer, et teste la source avec instanceof dans update.'),
+    // ---- Cours 10 : entrées / sorties
+    chapter('c-flux', 'flux', '18', 'Restaurer le chapitre 18 : entrées et sorties', 'tr-flux', 'flux, sérialisation, transient',
+      'Octets : InputStream et OutputStream. Caractères : Reader et Writer. Sérialisation : implements Serializable, writeObject, readObject, et transient pour exclure un attribut.'),
+    forge('f-serialisation', 'serialisation', 'Sauvegarder la boîte noire', 'tr-serialisation', 'la sauvegarde et le chargement d\'une partie (TD)',
+      'new ObjectOutputStream(new FileOutputStream(nom)), puis writeObject(this). À la lecture, readObject() renvoie un Object : transtype en Partie, et déclare ClassNotFoundException.'),
+    // ---- Cours 11 : lambdas
+    chapter('c-lambdas', 'lambdas', '19', 'Restaurer le chapitre 19 : lambdas et streams', 'tr-lambdas', 'interface fonctionnelle, expression lambda, streams',
+      'Une interface fonctionnelle a une seule méthode abstraite. Le corps de la lambda doit correspondre au type de retour : (a, b) -> a + b ne va pas avec une méthode void.'),
+    // ---- UML et patrons des finals
+    {
+      id: 'p-francesco', module: 'plans', title: 'Redessiner Chez Francesco', route: '#plans--p-francesco', scene: 'tr-francesco',
+      goal: 'Faire le plan du final A24 sur papier, puis cocher au moins 70 % du barème.',
+      score: (s) => s.uml.plans['p-francesco'] || 0,
+      hint: 'PizzaDecorateur est relié deux fois à Pizza : il en hérite et il en contient une. Le four contient 0..1 pizza. Une personne ne travaille que dans un restaurant.',
+    },
+    forge('f-pizza', 'pizza', 'Décorer une pizza', 'tr-pizza', 'le Décorateur de pizzas (A24)',
+      'PizzaDecorateur extends Pizza et a un attribut Pizza. Constructeur : super(…) puis this.pizza = pizza. Coût : somme. Temps de cuisson : Math.max.'),
+    chapter('c-methode', 'methode-final', '21', 'Préparer l\'atterrissage : méthode du final', 'tr-methode', 'questions récurrentes, choix d\'une collection, formulations à reconnaître',
+      'Set : sans doublon. List : ordre et indice. Map : clé et valeur. extends vient avant implements. nextInt(21) pour tirer entre 0 et 20.'),
+    {
+      id: 'mem-final', module: 'memoire', title: 'Rédiger douze questions de cours du final', route: '#memoire', scene: 'tr-mem-final', need: 1,
+      goal: 'Valider 12 cartes de cours du final (réponse jugée juste à 75 % ou plus face au corrigé).',
+      score: (s) => Math.min(1, O.data.flashcards.filter((c) => c.final && ((s.flash[c.id] || {}).box || 0) >= 1).length / 12),
+      hint: null,
+    },
+    // ---- Synthèse
+    {
+      id: 'x-F23', module: 'saut', title: 'Simuler l\'atterrissage : final A23', route: '#saut--F-A23', scene: 'tr-final-a23',
+      goal: 'Faire le final A23 complet en 2 h sur papier, puis obtenir au moins 14/20 à la correction.',
+      score: (s) => (s.exams['F-A23'] || []).reduce((m, r) => Math.max(m, r.score / r.max), 0),
+      hint: 'Repère la partie où tu as perdu le plus de points. Cours : la Mémoire. UML : le Bureau des plans. Code : l\'exercice de la Forge qui porte le même nom.',
+    },
+    {
+      id: 'x-F24', module: 'saut', title: 'Atterrir : final A24', route: '#saut--F-A24', scene: 'final',
+      goal: 'Faire le final A24 complet en 2 h sur papier, puis obtenir au moins 14/20 à la correction.',
+      score: (s) => (s.exams['F-A24'] || []).reduce((m, r) => Math.max(m, r.score / r.max), 0),
+      hint: 'C\'est le sujet le plus récent. Commence par le cours, garde une heure pour le code, dix minutes pour relire.',
+    },
+  ].map((m) => ({ ...m, act: 2 })));
 })(window);

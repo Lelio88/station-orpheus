@@ -2,7 +2,7 @@
  * lore.js — L'histoire de la station Orpheus et les textes de VEGA.
  *
  * Le récit sert la révision : chaque module de la station correspond à une
- * partie du médian, et les fragments du journal se débloquent avec l'XP.
+ * partie de l'examen, et les fragments du journal se débloquent avec l'XP.
  * Invariant : les seuils des fragments suivent les rangs de store.js.
  */
 (function (root) {
@@ -21,10 +21,10 @@
     modules: {
       codex: { name: 'Archives', sub: 'Restaure ma mémoire : le cours, chapitre par chapitre.', part: 'Toutes les questions de cours', route: 'codex' },
       reacteur: { name: 'Réacteur', sub: 'Compile ? S\'exécute ? Qu\'affiche-t-il ? Chaque ligne juste stabilise le cœur.', part: 'Les « cas » compile / exécute / affiche', route: 'reacteur' },
-      plans: { name: 'Bureau des plans', sub: 'Redessine les plans de la station en UML.', part: 'Partie II : diagramme de classes', route: 'plans' },
+      plans: { name: 'Bureau des plans', sub: 'Redessine les plans de la station en UML.', part: 'Partie II : diagramme de classes ou de cas d\'utilisation', route: 'plans' },
       forge: { name: 'Forge', sub: 'Forge le code des patrons à la main, comme sur ta copie.', part: 'Partie III : production de code', route: 'forge' },
       memoire: { name: 'Mémoire de VEGA', sub: 'Les questions de cours des annales, en répétition espacée.', part: 'Partie I : définitions à rédiger', route: 'memoire' },
-      saut: { name: 'Simulateur de saut', sub: 'Les vrais sujets, chronométrés, puis corrigés point par point.', part: 'Examen blanc 1 h 30', route: 'saut' },
+      saut: { name: 'Simulateur de saut', sub: 'Les vrais sujets, chronométrés, puis corrigés point par point.', part: 'Finals blancs (2 h) et médians (1 h 30)', route: 'saut' },
     },
     journal: [
       { xp: 0, title: 'Fragment 0 — Réveil', text: 'Le cadet a répondu à l\'appel. Je ne sais pas encore s\'il connaît la différence entre une surcharge et une redéfinition. Nous verrons.' },
@@ -36,10 +36,14 @@
       { xp: 3200, title: 'Fragment 6 — Fenêtre ouverte', text: 'Toutes mes mémoires sont restaurées. Cadet, tu n\'as plus besoin de moi pour le saut. Relis tes définitions, dors bien, et le jour J, écris lisiblement : le correcteur ne fera aucun effort de lecture.' },
     ],
     tips: [
+      '« Est mis en attente » dans un énoncé : synchronized, while (condition d\'attente) wait(), l\'action, notifyAll(). Toujours dans cet ordre.',
+      '« Lever puis propager » : throw dans le corps, throws dans la signature, et pas de try/catch.',
+      'setChanged() avant notifyObservers(), sinon personne n\'est prévenu.',
+      'Au final, commence par les questions de cours : elles se ressemblent beaucoup d\'une année à l\'autre et valent 4 à 6 points.',
       'Pour chaque cas compile/exécute/affiche, écris d\'abord le type statique et le type dynamique de chaque variable en marge. Ça prend 20 secondes et ça évite la moitié des erreurs.',
       'En UML, mets toutes les multiplicités. Une association sans multiplicité, ce sont des points perdus.',
       'Le patron est toujours expliqué dans l\'énoncé. Relis l\'énoncé en soulignant : « privé », « de classe », « ne doit pas être redéfinie », « compose ».',
-      'Les consignes des médians rappellent : « votre copie n\'est pas un brouillon ». Indente ton code comme dans un IDE.',
+      'Les consignes des examens rappellent : « votre copie n\'est pas un brouillon ». Indente ton code comme dans un IDE.',
       'super.crier() exécute la version de la classe mère PUIS la suite. L\'ordre des lignes affichées compte.',
       'Une interface ne s\'instancie pas, une classe abstraite non plus. new Vehicule() avec Vehicule abstraite : erreur de compilation.',
       'Redéfinition = même signature, choisie à l\'exécution. Surcharge = paramètres différents, choisie à la compilation.',

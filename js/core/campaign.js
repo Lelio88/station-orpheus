@@ -17,6 +17,8 @@
  *    c'est elle qui annonce la mission en cours, et les scènes ne s'enchaînent pas ;
  *  - la transition finie ramène au pont, qui montre la mission suivante ; l'écran
  *    d'exercice de la mission en cours porte un rappel de son objectif (strip).
+ *  - le final ne peut pas attendre la fin de l'acte I (programme du médian) :
+ *    skipToFinal() marque ses missions comme faites et ouvre l'acte II.
  * Invariants : les missions se valident strictement dans l'ordre ; un module
  * est accessible dès que sa première mission est la mission en cours ; le
  * pont et le Journal de bord restent toujours accessibles.
@@ -49,6 +51,22 @@
     if (!MODULES.includes(module) || finished()) return true;
     return M().slice(0, currentIndex() + 1).some((m) => m.module === module);
   }
+  /** Saute l'acte I (médian déjà passé) et lance la première mission du final. */
+  function skipToFinal() {
+    O.store.update((s) => {
+      M().filter((m) => m.act !== 2).forEach((m) => { s.campaign.done[m.id] = s.campaign.done[m.id] || Date.now(); });
+      s.campaign.pending = [];
+    });
+    banner();
+    if (current()) launch(current());
+  }
+
+  function skipButton() {
+    const m = current();
+    if (!m || m.act === 2) return null;
+    return h('button', { class: 'btn ghost', type: 'button', title: 'Les missions du médian sont marquées comme faites ; leurs exercices restent accessibles', onclick: skipToFinal }, 'Le médian est passé : aller à l\'acte II (final)');
+  }
+
   /** Première mission qui ouvre ce module (pour l'écran verrouillé). */
   const opener = (module) => M().findIndex((m) => m.module === module);
 
@@ -120,11 +138,12 @@
     O.util.add(el, h('div', null, h('span', { class: 'eyebrow' }, 'Mission accomplie'), h('b', null, n > 1 ? n + ' transmissions entrantes' : 'Transmission entrante de la station')), go);
   }
 
-  /** Lance la mission en cours : briefing du module s'il n'a pas été vu, puis l'exercice. */
+  /** Lance la mission en cours : briefing (de la mission, sinon du module) s'il n'a pas été vu, puis l'exercice. */
   function launch(m) {
     const go = () => { location.hash = m.route; };
     const seen = O.store.state.story.seen;
-    if (O.cinema && !seen[m.module]) O.cinema.play(m.module, { onEnd: go });
+    const brief = m.intro || m.module;
+    if (O.cinema && !seen[brief]) O.cinema.play(brief, { onEnd: go });
     else go();
   }
 
@@ -144,18 +163,18 @@
     }
     if (i >= M().length) {
       return h('section', { class: 'panel chamfer mission-panel' }, h('span', { class: 'eyebrow' }, 'Campagne terminée · ' + M().length + ' / ' + M().length), h('h2', null, 'La station est réparée'), track(),
-        O.ui.vega('Tous les modules sont ouverts en accès libre. D\'ici le médian : une session de Mémoire par jour, les dossiers du Réacteur que tu n\'as pas encore faits, et le sujet A25 la veille, en conditions réelles.'));
+        O.ui.vega('Tous les modules sont ouverts en accès libre. D\'ici le final : une session de Mémoire par jour, les finals A21 et A22 que tu n\'as pas encore faits, et une relecture du chapitre 21 la veille.'));
     }
     const m = M()[i];
     const sc = safeScore(m);
     const md = O.data.lore.modules[m.module];
     return h('section', { class: 'panel chamfer mission-panel' },
-      h('div', { class: 'row between' }, h('span', { class: 'eyebrow' }, 'Mission ' + String(i + 1).padStart(2, '0') + ' / ' + M().length + ' · ' + md.name), h('span', { class: 'tag sodium' }, 'Réussite : ' + O.util.pct(need(m)) + ' %')),
+      h('div', { class: 'row between' }, h('span', { class: 'eyebrow' }, 'Acte ' + (m.act === 2 ? 'II' : 'I') + ' · mission ' + String(i + 1).padStart(2, '0') + ' / ' + M().length + ' · ' + md.name), h('span', { class: 'tag sodium' }, 'Réussite : ' + O.util.pct(need(m)) + ' %')),
       h('h2', null, m.title), track(),
       p(m.goal),
       h('div', { class: 'mission-score' }, O.ui.powerBar(Math.min(1, sc / need(m))), h('span', { class: 'dim' }, sc > 0 ? 'Meilleur résultat : ' + O.util.pct(sc) + ' %' : 'Pas encore tenté')),
       sc > 0 && sc < need(m) && m.hint ? O.ui.vega('Indice : ' + m.hint) : null,
-      h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => launch(m) }, sc > 0 ? 'Retenter la mission' : 'Lancer la mission')));
+      h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => launch(m) }, sc > 0 ? 'Retenter la mission' : 'Lancer la mission'), skipButton()));
   }
 
   /**
@@ -182,7 +201,7 @@
     O.util.add(view, O.ui.pageHead('Module verrouillé', md.name, 'Ce module s\'ouvre avec la mission ' + (k + 1) + ' de la campagne.'),
       h('section', { class: 'panel chamfer' },
         O.ui.vega('La Rouille bloque encore l\'accès à ce module. Termine les missions dans l\'ordre : chacune prépare la suivante.'),
-        cur ? h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => launch(cur) }, 'Mission en cours : ' + cur.title), h('a', { class: 'btn ghost', href: '#hub' }, 'Retour au pont')) : null));
+        cur ? h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => launch(cur) }, 'Mission en cours : ' + cur.title), skipButton(), h('a', { class: 'btn ghost', href: '#hub' }, 'Retour au pont')) : null));
     return true;
   }
 

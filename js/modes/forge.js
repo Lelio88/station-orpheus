@@ -65,7 +65,7 @@
         const first = !(O.store.state.forge[ex.id] || {}).parsons;
         O.store.update((s) => { s.forge[ex.id] = { ...(s.forge[ex.id] || {}), parsons: true }; });
         O.store.gainXP(first ? 30 : 5, 'Assemblage réussi');
-        msg.appendChild(O.util.callout('', 'Assemblage conforme', 'Passe à la rédaction libre : c\'est elle qui ressemble au médian.'));
+        msg.appendChild(O.util.callout('', 'Assemblage conforme', 'Passe à la rédaction libre : c\'est elle qui ressemble à l\'examen.'));
       } else {
         const traps = answer.filter((l) => (ex.distractors || []).includes(l.t));
         const missing = lines.length - (ex.distractors || []).length - (answer.length - traps.length);
@@ -133,7 +133,7 @@
     };
     const panes = [brief, () => parsons(ex, mount), () => writing(ex, mount)];
     const tabsEl = O.ui.tabs(['1 · Briefing', '2 · Assemblage', '3 · Rédaction libre'], (i) => { mount.innerHTML = ''; panes[i](); });
-    O.util.add(view, O.ui.pageHead('Forge · ' + (ex.kind === 'patron' ? 'patron de conception' : 'code classique'), ex.title, null, 'forge--exercices'),
+    O.util.add(view, O.ui.pageHead('Forge · ' + ({ patron: 'patron de conception', final: 'code des finals' }[ex.kind] || 'code classique'), ex.title, null, 'forge--exercices'),
       tabsEl, h('section', { class: 'panel chamfer' }, mount));
     brief();
   }
@@ -149,13 +149,14 @@
     };
     const mount = h('div', { class: 'stack' });
     const exercises = () => O.util.add(mount, 
+      h('h2', null, 'Code des finals (A21 à A24)'), h('div', { class: 'list' }, O.data.forge.filter((x) => x.kind === 'final').map(item)),
       h('h2', null, 'Patrons de conception'), h('div', { class: 'list' }, O.data.forge.filter((x) => x.kind === 'patron').map(item)),
       h('h2', null, 'Code classique des annales'), h('div', { class: 'list' }, O.data.forge.filter((x) => x.kind === 'classique').map(item)));
     const panes = [() => O.patrons.overview(mount), exercises];
     const nLus = Object.keys(((O.store.state.learn || {}).lus) || {}).length;
     const start = startTab !== undefined ? startTab : (nLus >= 4 ? 1 : 0);
     O.util.add(view, 
-      O.ui.pageHead('Module 04 · Forge', 'Forger le code à la main', 'Partie III du médian (7 à 9 points) : le patron est expliqué dans l\'énoncé, il faut l\'écrire proprement sur papier. Commence par les leçons, puis chaque exercice : briefing, assemblage, rédaction libre analysée par le scanner.'),
+      O.ui.pageHead('Module 04 · Forge', 'Forger le code à la main', 'Partie III des examens (7 à 9 points au médian, 10 à 12 au final) : le patron est expliqué dans l\'énoncé, il faut l\'écrire proprement sur papier. Commence par les leçons, puis chaque exercice : briefing, assemblage, rédaction libre analysée par le scanner.'),
       O.ui.tabs(['1 · Apprendre les patrons', '2 · Exercices'], (i) => { mount.innerHTML = ''; panes[i](); }, start),
       mount);
     panes[start]();

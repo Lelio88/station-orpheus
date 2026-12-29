@@ -18,9 +18,12 @@
   function dueCards() {
     const now = Date.now();
     const st = O.store.state.flash;
+    // À niveau égal, les questions des finals passent devant dès l'acte II de la campagne.
+    const m = O.campaign && O.campaign.current();
+    const rank = (c) => (m && m.act !== 2 ? 0 : c.final ? 0 : 1);
     return O.data.flashcards
       .filter((c) => !st[c.id] || (st[c.id].due || 0) <= now)
-      .sort((a, b) => ((st[a.id] || {}).box || 0) - ((st[b.id] || {}).box || 0));
+      .sort((a, b) => (((st[a.id] || {}).box || 0) - ((st[b.id] || {}).box || 0)) || rank(a) - rank(b));
   }
 
   function grade(card, ratio) {
@@ -72,7 +75,7 @@
     O.data.flashcards.forEach((c) => { counts[(st[c.id] || {}).box || 0] += 1; });
     const mount = h('section', { class: 'panel chamfer' });
     O.util.add(viewEl, 
-      O.ui.pageHead('Module 05 · Mémoire de VEGA', 'Les questions de cours, à rédiger', 'Les ' + O.data.flashcards.length + ' questions de cours des médians A11 à A25 (et les notions des cours 6 et 7). Rédige d\'abord, compare ensuite : c\'est la rédaction qui rapporte des points, pas la reconnaissance.'),
+      O.ui.pageHead('Module 05 · Mémoire de VEGA', 'Les questions de cours, à rédiger', 'Les ' + O.data.flashcards.length + ' questions de cours des médians (A11 à A25) et des finals (A21 à A24), avec les notions de cours qui les accompagnent. Rédige d\'abord, compare ensuite : c\'est la rédaction qui rapporte des points, pas la reconnaissance.'),
       h('div', { class: 'panel' },
         h('span', { class: 'eyebrow' }, 'Répartition par niveau de mémoire'),
         h('div', { class: 'boxes' }, counts.map((n, i) => h('span', null, 'Niveau ' + i + ' : ' + n))),

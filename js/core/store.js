@@ -22,7 +22,11 @@
     { xp: 3200, name: 'Amiral de flotte' },
   ];
 
+  /** Final de LO02, semestre A26 ; passé cette date, une semaine à partir d'aujourd'hui. */
+  const FINAL_DATE = '2027-01-13';
+
   function defaultExamDate() {
+    if (O.util.todayISO() <= FINAL_DATE) return FINAL_DATE;
     const d = new Date();
     d.setDate(d.getDate() + 7);
     return d.toISOString().slice(0, 10);
@@ -30,7 +34,7 @@
 
   function defaults() {
     return {
-      v: 1, name: '', examDate: defaultExamDate(), sound: true, xp: 0,
+      v: 1, name: '', examDate: defaultExamDate(), finalDate: true, sound: true, xp: 0,
       streak: { last: null, count: 0 },
       codex: {}, verdict: { answered: 0, correct: 0, recent: [], best: 0, dossiers: {} },
       uml: { notation: {}, seq: {}, decoder: {}, translate: {}, plans: {} }, learn: { patrons: {}, lus: {} },
@@ -40,11 +44,22 @@
     };
   }
 
+  /**
+   * Progression enregistrée avant le médian : le compte à rebours vise le final,
+   * et la scène de la veille pourra se rejouer. Fait une seule fois.
+   */
+  function forFinal(s) {
+    if (s.finalDate) return s;
+    const seen = { ...((s.story || {}).seen || {}) };
+    delete seen.veille;
+    return { ...s, finalDate: true, examDate: defaultExamDate(), story: { ...s.story, seen } };
+  }
+
   function load() {
     try {
       const raw = root.localStorage.getItem(KEY);
       if (!raw) return defaults();
-      const s = JSON.parse(raw);
+      const s = forFinal(JSON.parse(raw));
       const d = defaults();
       return { ...d, ...s, verdict: { ...d.verdict, ...s.verdict }, uml: { ...d.uml, ...s.uml }, learn: { ...d.learn, ...s.learn }, streak: { ...d.streak, ...s.streak }, story: { ...d.story, ...s.story, seen: { ...((s.story || {}).seen || {}) } }, campaign: { ...d.campaign, ...s.campaign, done: { ...((s.campaign || {}).done || {}) }, pending: ((s.campaign || {}).pending || []).slice() } };
     } catch (e) {

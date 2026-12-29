@@ -14,8 +14,13 @@
   function list(view) {
     const s = O.store.state;
     O.util.add(view, 
-      O.ui.pageHead('Module 01 · Archives', 'Les mémoires de VEGA', 'Quinze chapitres tirés de tes cours et des questions de cours des annales. Chaque chapitre se termine par un test de mémoire ; les encadrés « Pour la copie » donnent la phrase à écrire le jour J.'),
-      h('div', { class: 'list' }, O.data.codex.map((c) => {
+      O.ui.pageHead('Module 01 · Archives', 'Les mémoires de VEGA', O.data.codex.length + ' chapitres tirés de tes cours et des questions de cours des annales. Chaque chapitre se termine par un test de mémoire ; les encadrés « Pour la copie » donnent la phrase à écrire le jour J.'),
+      O.ui.vega('Le final porte sur **toute l\'année**. Commence par la seconde moitié, qui n\'est jamais tombée au médian, puis reviens sur la première.'),
+      h('h2', null, 'Seconde moitié du semestre'), section(O.data.codex.filter((c) => c.final)),
+      h('h2', null, 'Première moitié (programme du médian)'), section(O.data.codex.filter((c) => !c.final)));
+
+    function section(chapters) {
+      return h('div', { class: 'list' }, chapters.map((c) => {
         const st = s.codex[c.id] || {};
         const score = st.quiz || 0;
         return h('a', { class: 'list-item', href: '#codex--' + c.id },
@@ -23,7 +28,8 @@
           h('div', { class: 'row' },
             st.read ? h('span', { class: 'tag ok' }, 'Lu') : h('span', { class: 'tag' }, 'À lire'),
             h('span', { class: 'pill-score ' + O.util.scoreClass(score) }, O.util.pct(score) + ' %')));
-      })));
+      }));
+    }
   }
 
   function quiz(c, mount) {
@@ -39,7 +45,7 @@
         O.store.gainXP(score > prev ? 8 * good : good, 'Test de mémoire');
         O.util.add(mount, 
           h('h3', null, 'Résultat : ' + good + ' / ' + qs.length),
-          O.ui.vega(score >= 0.99 ? 'Fragment restauré intégralement. Passe au chapitre suivant.' : score >= ((O.campaign && O.campaign.NEED) || 0.7) ? 'Test réussi. Relis l’explication de la question manquée : c’est elle que tu risques de rater le jour du médian.' : 'Relis les encadrés du chapitre puis retente le test : la mémoire se consolide en se trompant.'),
+          O.ui.vega(score >= 0.99 ? 'Fragment restauré intégralement. Passe au chapitre suivant.' : score >= ((O.campaign && O.campaign.NEED) || 0.7) ? 'Test réussi. Relis l’explication de la question manquée : c’est elle que tu risques de rater le jour de l’examen.' : 'Relis les encadrés du chapitre puis retente le test : la mémoire se consolide en se trompant.'),
           h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { i = 0; good = 0; step(); } }, 'Refaire le test')));
         return;
       }
@@ -72,7 +78,7 @@
     const prev = all[idx - 1];
     const next = all[idx + 1];
     O.util.add(view, 
-      O.ui.pageHead('Archives · chapitre ' + c.num, c.title, 'Au médian : ' + c.exam, 'codex'),
+      O.ui.pageHead('Archives · chapitre ' + c.num, c.title, 'À l\'examen : ' + c.exam, 'codex'),
       h('article', { class: 'panel prose' }, O.ui.blocks(c.blocks), h('div', { class: 'row' }, readBtn)),
       h('section', { class: 'panel chamfer', id: 'mission-target' }, h('span', { class: 'eyebrow' }, 'Test de mémoire'), quizMount),
       h('nav', { class: 'row between', 'aria-label': 'Chapitres' },

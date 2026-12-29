@@ -23,7 +23,7 @@
       h('span', { class: 'hud-chip' }, h('b', null, r.name)),
       h('span', { class: 'hud-chip', title: s.xp + ' XP' }, h('span', { class: 'xpbar' }, h('i', { style: { width: O.util.pct(into) + '%' } })), h('b', null, s.xp), 'XP'),
       h('span', { class: 'hud-chip', title: 'Jours de révision consécutifs' }, 'Série ', h('b', null, s.streak.count)),
-      days !== null ? h('span', { class: 'hud-chip countdown', title: 'Jours avant le médian' }, 'Saut ', h('b', null, days >= 0 ? 'J-' + days : '—')) : null,
+      days !== null ? h('span', { class: 'hud-chip countdown', title: 'Jours avant le final' }, 'Final ', h('b', null, days >= 0 ? 'J-' + days : '—')) : null,
       sound);
   }
 
@@ -53,7 +53,7 @@
     view.focus({ preventScroll: true });
   }
 
-  /** Premier lancement : prologue en cinématique, puis VEGA demande le nom et la date du médian. */
+  /** Premier lancement : prologue en cinématique, puis VEGA demande le nom et la date de l'examen. */
   function onboarding() {
     if (O.cinema) O.cinema.play('prologue', { onEnd: askName });
     else askName();
@@ -86,7 +86,7 @@
         });
         O.util.add(zone, 
           h('label', { class: 'stack', for: 'onb-name' }, h('span', { class: 'dim' }, 'Nom'), name),
-          h('label', { class: 'stack', for: 'onb-date' }, h('span', { class: 'dim' }, 'Date du médian (tu pourras la changer dans le Journal de bord)'), date),
+          h('label', { class: 'stack', for: 'onb-date' }, h('span', { class: 'dim' }, 'Date de l\'examen (tu pourras la changer dans le Journal de bord)'), date),
           go);
         name.focus();
       }
