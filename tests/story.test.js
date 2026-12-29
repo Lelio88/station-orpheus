@@ -61,7 +61,7 @@ test('campagne : chaque mission a sa transition, un exercice existant et un scor
     const [route, param] = m.route.slice(1).split('--');
     assert.equal(route, m.module, m.id + ' : la route mène au module de la mission');
     if (route === 'codex') assert.ok(D.codex.some((c) => c.id === param), m.id + ' : chapitre');
-    if (route === 'reacteur') assert.ok(D.dossiers.some((d) => 'd-' + d.id === param), m.id + ' : dossier');
+    if (route === 'reacteur') assert.ok(param === 't-mix' || D.dossiers.some((d) => 'd-' + d.id === param), m.id + ' : dossier');
     if (route === 'forge') assert.ok(D.forge.some((f) => f.id === param), m.id + ' : exercice');
     if (route === 'plans' && !['apprendre', 'sequence'].includes(param)) assert.ok(D.uml.plans.some((p) => p.id === param), m.id + ' : plan');
     if (route === 'saut') assert.ok(D.exams.some((x) => x.id === param), m.id + ' : sujet');

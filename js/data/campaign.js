@@ -1,6 +1,6 @@
 /**
- * campaign.js — Les 46 missions de la campagne, dans l'ordre imposé :
- * acte I (30 missions, programme du médian), acte II (16 missions, le final).
+ * campaign.js — Les 48 missions de la campagne, dans l'ordre imposé :
+ * acte I (31 missions, programme du médian), acte II (17 missions, le final).
  *
  * Une mission = un exercice précis d'un module, une jauge de réussite lue
  * dans l'état sauvegardé (`score(state)` → 0..1), un indice de VEGA en cas
@@ -14,9 +14,9 @@
  *   - seuil de réussite `need` : 0,7 par défaut (choix de l'utilisateur) ;
  *   - `scene` désigne une scène existante de story.js, propre à la mission ;
  *   - un module n'est accessible qu'à partir de sa première mission ;
- *   - changer l'ordre ou la liste : incrémenter VERSION dans core/campaign.js
- *     (la progression est alors revalidée, sans cinématique, d'après les scores) ;
- *     ajouter des missions à la fin ne l'exige pas ;
+ *   - une mission peut être ajoutée n'importe où : celles qui précèdent une mission déjà
+ *     faite sont validées au démarrage (combler, core/campaign.js), personne ne recule ;
+ *   - `conseil: true` : examen blanc conseillé, que l'élève peut remettre à plus tard ;
  *   - `act: 2` sur les missions du final ; `intro` : scène jouée avant la première.
  * Exemple : O.data.campaign[0].score(O.store.state) → meilleur score au test du chapitre 01.
  */
@@ -38,6 +38,12 @@
   const chapter = (id, ch, num, title, scene, about, hint) => ({
     id, module: 'codex', title, route: '#codex--' + ch, scene, score: quiz(ch), hint,
     goal: 'Obtenir 70 % au test de mémoire du chapitre ' + num + ' (' + about + ').',
+  });
+  /** Mission d'action au Réacteur : n créatures vaincues d'affilée à l'entraînement. */
+  const vagues = (id, n, mot, title, scene, about, hint) => ({
+    id, module: 'reacteur', title, route: '#reacteur--t-mix', scene, need: 1, discret: true, hint,
+    score: (s) => Math.min(1, (s.verdict.vagues || 0) / n),
+    goal: 'Vaincre ' + mot + ' créatures de Rouille d\'affilée à l\'entraînement ' + about + '.',
   });
   /** Mission de rédaction libre à la Forge. */
   const forge = (id, ex, title, scene, about, hint) => ({
@@ -71,6 +77,8 @@
       'Redéfinition : même signature dans la fille, choisie à l\'exécution. Surcharge : paramètres différents, choisie à la compilation. Relis ce passage du chapitre, puis retente le test.'),
     chapter('c-poly', 'polymorphisme', '07', 'Restaurer le chapitre 07 : polymorphisme', 'tr-poly', 'types, transtypage, liaison dynamique',
       'Le compilateur ne regarde que le type déclaré ; à l\'exécution, c\'est la méthode du type réel qui est appelée. Un cast compile si les deux types sont parents.'),
+    vagues('r-vagues', 2, 'deux', 'S\'échauffer au Réacteur', 'tr-vagues', '(neuf verdicts justes environ, trois erreurs permises)',
+      'Regarde d\'abord le type déclaré : est-ce que ça compile ? Puis le type réel : est-ce que ça s\'exécute ? Un cast vers une classe sans lien de parenté ne compile pas.'),
     {
       id: 'r-A23', module: 'reacteur', title: 'Purger le dossier A23', route: '#reacteur--d-A23', scene: 'tr-a23',
       goal: 'Obtenir 70 % des cas justes sur le dossier A23 (compile ? s\'exécute ? affiche ?).',
@@ -143,7 +151,7 @@
       hint: 'Dans un foreach sur un tableau Animal[], la variable est de type Animal : seules les méthodes d\'Animal compilent, mais c\'est la version du type réel qui s\'exécute.',
     },
     {
-      id: 'x-A24', module: 'saut', title: 'Simuler le saut : médian A24', route: '#saut--X-A24', scene: 'tr-saut',
+      id: 'x-A24', module: 'saut', conseil: true, title: 'Simuler le saut : médian A24', route: '#saut--X-A24', scene: 'tr-saut',
       goal: 'Faire le sujet A24 complet en 1 h 30 sur papier, puis obtenir au moins 14/20 à la correction.',
       score: (s) => (s.exams['X-A24'] || []).reduce((m, r) => Math.max(m, r.score / r.max), 0),
       hint: 'Respecte le temps conseillé par partie et commence par ce que tu maîtrises. Repère ensuite les questions où tu as perdu le plus de points : la campagne t\'a appris où les retravailler.',
@@ -161,6 +169,8 @@
       'abstract class Vehicule implements Runnable. run() boucle tant que enService, tire un défaut avec nextInt(21), puis Thread.sleep(PERIODE) dans un try/catch. miseEnService() fait new Thread(this).start().'),
     forge('f-four', 'four', 'Partager le four', 'tr-four', 'le Four producteur / consommateur (A24)',
       'Deux méthodes synchronized. Déposer : while (pizza != null) wait(). Retirer : while (pizza == null) wait(). Chacune finit par notifyAll().'),
+    vagues('r-vagues-2', 3, 'trois', 'Repousser trois vagues', 'tr-vagues-2', ': le final porte aussi sur la première moitié du semestre',
+      'Chaque créature vaincue te rend un point de bouclier. Prends ton temps : il n\'y a pas de chrono. Le compilateur lit le type déclaré, la machine virtuelle lit le type réel.'),
     // ---- Cours 9 : événements et MVC
     chapter('c-evenements', 'evenements', '17', 'Restaurer le chapitre 17 : événements et MVC', 'tr-evenements', 'Observateur, écouteurs, adaptateurs, MVC',
       'Modèle : données et logique. Vue : affichage, notifiée par le modèle. Contrôleur : traduit les actions de l\'utilisateur. Un adaptateur fournit des méthodes vides à redéfinir.'),
@@ -193,7 +203,7 @@
     },
     // ---- Synthèse
     {
-      id: 'x-F23', module: 'saut', title: 'Simuler l\'atterrissage : final A23', route: '#saut--F-A23', scene: 'tr-final-a23',
+      id: 'x-F23', module: 'saut', conseil: true, title: 'Simuler l\'atterrissage : final A23', route: '#saut--F-A23', scene: 'tr-final-a23',
       goal: 'Faire le final A23 complet en 2 h sur papier, puis obtenir au moins 14/20 à la correction.',
       score: (s) => (s.exams['F-A23'] || []).reduce((m, r) => Math.max(m, r.score / r.max), 0),
       hint: 'Repère la partie où tu as perdu le plus de points. Cours : la Mémoire. UML : le Bureau des plans. Code : l\'exercice de la Forge qui porte le même nom.',

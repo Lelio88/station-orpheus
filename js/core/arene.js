@@ -190,5 +190,5 @@
     setTimeout(() => el.remove(), 2600);
   }
 
-  O.arene = { combat, decor, annonce, etincelles };
+  O.arene = { combat, decor, annonce, etincelles, calme };
 })(window);

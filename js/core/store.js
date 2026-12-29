@@ -36,11 +36,11 @@
     return {
       v: 1, name: '', examDate: defaultExamDate(), finalDate: true, sound: true, volumes: { voix: 1, effets: 0.8, ambiance: 0.6 }, xp: 0,
       streak: { last: null, count: 0 },
-      codex: {}, verdict: { answered: 0, correct: 0, recent: [], best: 0, dossiers: {} },
+      codex: {}, verdict: { answered: 0, correct: 0, recent: [], best: 0, vagues: 0, dossiers: {} },
       uml: { notation: {}, seq: {}, decoder: {}, translate: {}, plans: {} }, learn: { patrons: {}, lus: {} },
       forge: {}, flash: {}, exams: {}, badges: {},
       story: { seen: {}, auto: true, voice: true },
-      campaign: { done: {}, pending: [], init: false },
+      campaign: { done: {}, pending: [], remis: {}, init: false },
     };
   }
 
@@ -61,7 +61,7 @@
       if (!raw) return defaults();
       const s = forFinal(JSON.parse(raw));
       const d = defaults();
-      return { ...d, ...s, volumes: { ...d.volumes, ...s.volumes }, verdict: { ...d.verdict, ...s.verdict }, uml: { ...d.uml, ...s.uml }, learn: { ...d.learn, ...s.learn }, streak: { ...d.streak, ...s.streak }, story: { ...d.story, ...s.story, seen: { ...((s.story || {}).seen || {}) } }, campaign: { ...d.campaign, ...s.campaign, done: { ...((s.campaign || {}).done || {}) }, pending: ((s.campaign || {}).pending || []).slice() } };
+      return { ...d, ...s, volumes: { ...d.volumes, ...s.volumes }, verdict: { ...d.verdict, ...s.verdict }, uml: { ...d.uml, ...s.uml }, learn: { ...d.learn, ...s.learn }, streak: { ...d.streak, ...s.streak }, story: { ...d.story, ...s.story, seen: { ...((s.story || {}).seen || {}) } }, campaign: { ...d.campaign, ...s.campaign, done: { ...((s.campaign || {}).done || {}) }, remis: { ...((s.campaign || {}).remis || {}) }, pending: ((s.campaign || {}).pending || []).slice() } };
     } catch (e) {
       return defaults();
     }

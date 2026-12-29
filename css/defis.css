@@ -1,0 +1,74 @@
+/* defis.css — Les défis des tests de mémoire : ligne fautive, étapes à ordonner, piles et matrice. Couleurs de station.css. */
+.defi .tag { align-self: flex-start; }
+.defi .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.defi kbd { flex: none; min-width: 1.7rem; font: 600 0.85rem/1.7 var(--f-mono); text-align: center; color: var(--sodium); background: var(--hull-3); border-radius: 3px; }
+.defi button { cursor: pointer; }
+.defi button:disabled { cursor: default; }
+
+.rep { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3rem; padding: 0.5rem 0.8rem; text-align: left; font: 400 1rem/1.4 var(--f-body); color: var(--ink); background: var(--hull-2); border: 1px solid var(--line); transition: border-color 0.15s, background 0.15s; }
+.rep:hover:not(:disabled) { border-color: var(--sodium); }
+.rep[aria-pressed="true"] { border-color: var(--sodium); background: color-mix(in srgb, var(--sodium) 16%, var(--hull-2)); }
+.rep > span, .rep > code { min-width: 0; overflow-wrap: anywhere; }
+.lignes { display: grid; gap: 0.4rem; }
+.lignes.brut { gap: 0; padding: 0.5rem; background: var(--code-bg); border: 1px solid var(--line); }
+.lignes.brut .rep { min-height: 2.75rem; padding: 0.25rem 0.6rem; background: none; border-color: transparent; }
+.lignes.brut .rep:hover:not(:disabled) { border-color: var(--sodium); }
+.lignes.brut .rep[aria-pressed="true"] { border-color: var(--sodium); background: color-mix(in srgb, var(--sodium) 14%, var(--code-bg)); }
+.lignes.brut code { padding: 0; background: none; font-size: 0.9rem; line-height: 1.45; white-space: pre-wrap; color: var(--ink); }
+
+.ordre { display: grid; gap: 0.45rem; max-width: 46rem; }
+.pas { display: flex; align-items: center; gap: 0.8rem; min-height: 3.1rem; padding: 0.45rem 0.8rem; text-align: left; font: 400 1rem/1.4 var(--f-body); color: var(--ink); background: var(--hull); border: 1px dashed var(--ink-faint); }
+.pas > span { min-width: 0; overflow-wrap: anywhere; }
+.pas b { flex: none; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; font: 700 1rem/1 var(--f-display); border: 1px solid var(--ink-faint); border-radius: 50%; }
+.pas:hover:not(:disabled) { border-color: var(--sodium); }
+.pas.place { border-style: solid; border-color: var(--sodium); background: var(--hull-2); }
+.pas.place b { color: #1a1205; background: var(--sodium); border-color: var(--sodium); }
+
+.tri { display: grid; gap: 0.75rem; }
+.en-main { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.9rem; min-height: 4rem; padding: 0.75rem 1rem; color: #1a1205; background: var(--sodium); }
+.en-main strong { font: 600 1.2rem/1.35 var(--f-display); }
+.en-main code { color: inherit; background: rgb(255 255 255 / 0.35); }
+.en-main small { margin-left: auto; font-size: 0.95rem; font-weight: 700; }
+.en-main.vide { color: var(--ink); background: var(--hull-3); }
+.piles { display: grid; gap: 0.6rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.piles.p3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.piles.p4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.case { display: flex; flex-direction: column; min-width: 0; min-height: 7rem; background: var(--hull); border: 1px solid var(--line); }
+.case .rep { font: 600 1rem/1.3 var(--f-display); border-width: 0 0 1px; }
+.case .rep:disabled { opacity: 1; color: var(--ink); }
+.case-l { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0.6rem; list-style: none; }
+.case-l li { max-width: 100%; margin: 0; }
+.jeton { display: block; max-width: 100%; min-height: 2.2rem; padding: 0.3rem 0.65rem; text-align: left; font: 400 0.95rem/1.4 var(--f-body); color: var(--ink); background: var(--hull-3); border: 1px solid var(--ink-faint); overflow-wrap: anywhere; }
+button.jeton:hover { border-color: var(--sodium); }
+.jeton.ajout { border-style: dashed; }
+.jeton.mauvaise { text-decoration: line-through; }
+.defi .bonne { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 18%, var(--hull-2)); }
+.defi .mauvaise { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 18%, var(--hull-2)); }
+.lignes.brut .rep.bonne { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 20%, var(--code-bg)); }
+.lignes.brut .rep.mauvaise { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 20%, var(--code-bg)); }
+.pas.bonne b { color: #04130c; background: var(--ok); border-color: var(--ok); }
+.pas.mauvaise b { color: #1c0505; background: var(--bad); border-color: var(--bad); }
+.matrice { display: grid; gap: 0.5rem; grid-template-columns: auto repeat(2, minmax(0, 1fr)); }
+.matrice [class^="axe"] { font: 600 0.95rem/1.3 var(--f-display); color: var(--ink-dim); text-align: center; }
+.axe-y { display: grid; place-items: center; writing-mode: vertical-rl; transform: rotate(180deg); }
+.axe-x:nth-last-child(2) { grid-column: 2; }
+
+@media (max-width: 860px) {
+  .piles, .piles.p3 { grid-template-columns: minmax(0, 1fr); }
+  .piles.p4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .piles .case { min-height: 0; }
+  .piles .case-l:empty { display: none; }
+  .matrice .rep { padding: 0.5rem 0.6rem; }
+  .matrice .rep kbd { display: none; }
+  .matrice .rep, .matrice .jeton { font-size: 0.875rem; }
+  .matrice .jeton { padding: 0.25rem 0.4rem; }
+  .defi .jeton code { padding: 0; background: none; font-size: 0.78rem; }
+  .matrice .jeton code { font-size: 0.7rem; }
+  .lignes.brut code { font-size: 0.8rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .case-l li { animation: poser-carte 0.22s var(--ease); }
+  .en-main strong { animation: tirer-carte 0.22s ease-out; }
+  @keyframes poser-carte { from { transform: translateY(-0.8rem) scale(1.06); } }
+  @keyframes tirer-carte { from { transform: translateX(1rem); } }
+}

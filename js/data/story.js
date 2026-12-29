@@ -181,6 +181,13 @@
       ],
     },
     {
+      id: 'tr-vagues', title: 'Échauffement terminé', place: 'Pont A · Cœur du réacteur', trigger: 'Réussir la mission « échauffement »',
+      beats: [
+        b('rouille', 'Deux de mes éclaireuses… Tu lisais leurs types avant même qu\'elles ne parlent.', 'rust', { lines: ['Animal a = new Cheval();', '// déclaré : Animal', '// réel : Cheval'], fade: true }),
+        b('vega', 'Tes réflexes sont bons, cadet. Le dossier A23, lui, vient d\'un vrai sujet : neuf cas à la suite, et aucun bouclier.', 'reactor', { rust: 0.7 }),
+      ],
+    },
+    {
       id: 'tr-a23', title: 'Dossier A23 purgé', place: 'Laboratoire · Échantillon isolé', trigger: 'Réussir la mission « dossier A23 »',
       beats: [
         b('vega', 'J\'ai isolé un échantillon de la Rouille. Elle n\'attaque que les lignes où quelqu\'un confond le type déclaré et le type réel.', 'rust', { lines: ['Animal a = new Albatros();', 'Cheval c = (Cheval) a;', '// ClassCastException'], contained: true }),
@@ -391,6 +398,14 @@
       beats: [
         b('vega', 'Une pizza à la fois, et personne ne se brûle. Ce modèle revient dans presque tous les finals : le four, la borne, le jouet, c\'est le même programme.', 'reactor', { rust: 0.6 }),
         b('rouille', 'Mes fils… ils attendent leur tour. Qui leur a appris la politesse ?', 'rust', { lines: ['while (pizza != null) {', '  wait();', '}'], fade: true }),
+      ],
+    },
+    {
+      id: 'tr-vagues-2', title: 'Trois vagues repoussées', place: 'Pont A · Cœur du réacteur', trigger: 'Réussir la mission « trois vagues »',
+      beats: [
+        b('vega', 'Trois vagues repoussées. Rien de ce que tu savais au médian n\'est perdu, et le final te le demandera encore.', 'reactor', { rust: 0.2 }),
+        b('delaunay', 'Orpheus, votre tableau de bord reste noir. Les instruments mesurent, mais personne n\'est prévenu.', 'radio'),
+        b('vega', 'Il leur faut des écouteurs. Chapitre dix-sept : les événements.', 'archives', { sort: true }),
       ],
     },
     {

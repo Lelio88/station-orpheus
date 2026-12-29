@@ -20,6 +20,9 @@
  *  - le final ne peut pas attendre la fin de l'acte I (programme du médian) :
  *    skipToFinal() marque ses missions comme faites, range leurs scènes dans la Salle
  *    de projection et ouvre l'acte II, après une confirmation affichée sur place.
+ *  - un examen blanc (`conseil`) prend une heure et demie ou deux : l'élève peut le remettre à plus
+ *    tard, l'histoire continue, et sa transition est jouée le jour où il le réussit ;
+ *  - une mission ajoutée avant une mission déjà faite est validée d'office au démarrage (combler).
  * Invariants : les missions se valident strictement dans l'ordre ; un module
  * est accessible dès que sa première mission est la mission en cours ; le
  * pont et le Journal de bord restent toujours accessibles.
@@ -30,7 +33,7 @@
   const O = (root.ORPHEUS = root.ORPHEUS || {});
   const { h, p } = O.util;
   const NEED = 0.7;
-  /** À incrémenter quand la liste ou l'ordre des missions change (data/campaign.js). */
+  /** Format de la progression. Ne pas l'incrémenter pour une mission ajoutée : combler() s'en charge. */
   const VERSION = 2;
   const HINT_MS = 9000;
   const MODULES = ['codex', 'reacteur', 'plans', 'forge', 'memoire', 'saut'];
@@ -78,6 +81,25 @@
     return zone;
   }
 
+  /** Remet un examen blanc à plus tard : la mission suivante s'ouvre, le sujet reste affiché sur le pont. */
+  function remettre(m) {
+    O.store.update((s) => { s.campaign.remis[m.id] = Date.now(); s.campaign.done[m.id] = Date.now(); });
+    toHub();
+  }
+  const remis = () => M().filter((m) => cs().remis[m.id]);
+  function remisBloc() {
+    const l = remis();
+    return l.length ? h('div', { class: 'row' }, h('span', { class: 'dim' }, l.length > 1 ? 'Sujets remis à plus tard :' : 'Sujet remis à plus tard :'), l.map((m) => h('a', { class: 'btn small ghost', href: m.route }, m.title))) : null;
+  }
+
+  /** Valide les missions qui précèdent une mission déjà faite : personne ne recule quand la liste s'allonge. */
+  function combler() {
+    const done = cs().done;
+    const dernier = M().reduce((k, m, i) => (done[m.id] ? i : k), -1);
+    const trous = M().slice(0, dernier + 1).filter((m) => !done[m.id]);
+    if (trous.length) O.store.update((s) => trous.forEach((m) => { s.campaign.done[m.id] = Date.now(); s.story.seen[m.scene] = s.story.seen[m.scene] || Date.now(); }));
+  }
+
   /** Première mission qui ouvre ce module (pour l'écran verrouillé). */
   const opener = (module) => M().findIndex((m) => m.module === module);
 
@@ -95,6 +117,11 @@
           s.campaign.init = true;
         });
       }
+      remis().filter((x) => safeScore(x) >= need(x)).forEach((x) => {
+        O.store.update((s) => { delete s.campaign.remis[x.id]; s.campaign.pending.push(x.scene); });
+        O.arene.annonce('Sujet remis, sujet réussi', x.title);
+        banner();
+      });
       const won = [];
       let m = current();
       while (m && safeScore(m) >= need(m)) {
@@ -174,7 +201,7 @@
     }
     if (i >= M().length) {
       return h('section', { class: 'panel chamfer mission-panel' }, h('span', { class: 'eyebrow' }, 'Campagne terminée · ' + M().length + ' / ' + M().length), h('h2', null, 'La station est réparée'), track(),
-        O.ui.vega('Tous les modules sont ouverts en accès libre. D\'ici le final : une session de Mémoire par jour, les finals A21 et A22 que tu n\'as pas encore faits, et une relecture du chapitre 21 la veille.'));
+        O.ui.vega('Tous les modules sont ouverts en accès libre. D\'ici le final : une session de Mémoire par jour, les finals A21 et A22 que tu n\'as pas encore faits, et une relecture du chapitre 21 la veille.'), remisBloc());
     }
     const m = M()[i];
     const sc = safeScore(m);
@@ -185,7 +212,9 @@
       p(m.goal),
       h('div', { class: 'mission-score' }, O.ui.powerBar(Math.min(1, sc / need(m))), h('span', { class: 'dim' }, sc > 0 ? 'Meilleur résultat : ' + O.util.pct(sc) + ' %' : 'Pas encore tenté')),
       sc > 0 && sc < need(m) && m.hint ? O.ui.vega('Indice : ' + m.hint) : null,
-      h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => launch(m) }, sc > 0 ? 'Retenter la mission' : 'Lancer la mission'), skipButton()));
+      h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => launch(m) }, sc > 0 ? 'Retenter la mission' : 'Lancer la mission'),
+        m.conseil ? h('button', { class: 'btn ghost', type: 'button', onclick: () => remettre(m) }, 'Le faire plus tard et continuer') : null, skipButton()),
+      m.conseil ? p('Ce sujet est conseillé, pas obligatoire : si tu n\'as pas le temps aujourd\'hui, continue l\'histoire. Il restera affiché ici.', 'dim') : null, remisBloc());
   }
 
   /**
@@ -223,12 +252,13 @@
 
   function start() {
     if (cs().version !== VERSION) {
-      O.store.update((s) => { s.campaign = { done: {}, pending: [], init: false, version: VERSION }; });
+      O.store.update((s) => { s.campaign = { done: {}, pending: [], remis: {}, init: false, version: VERSION }; });
     }
+    combler();
     check();
     banner();
     O.store.onChange(check);
   }
 
-  O.campaign = { NEED, start, check, panel, strip, guard, unlocked, current, currentIndex, finished, launch, playPending, opener };
+  O.campaign = { NEED, start, check, panel, strip, guard, unlocked, current, currentIndex, finished, launch, playPending, opener, remettre };
 })(window);

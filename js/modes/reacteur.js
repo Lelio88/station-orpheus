@@ -6,6 +6,7 @@
  *    de 3 points, combo qui multiplie l'XP, créatures de Rouille qui arrivent par
  *    vagues (en vaincre une rend un point de bouclier). Le tirage vise une répartition
  *    réaliste des verdicts (beaucoup d'erreurs de compilation, comme au médian).
+ *    Le record de créatures vaincues d'affilée (verdict.vagues) sert à deux missions de la campagne.
  *  - Dossiers : les cas des annales, en « combat de boss ».
  * Toutes les réponses viennent de verdict-engine.js : rien n'est codé en dur.
  */
@@ -271,6 +272,7 @@
           O.store.update((s) => { s.verdict.best = Math.max(s.verdict.best, combo); });
           O.store.gainXP((r.step2 ? 15 : 10) * (1 + Math.floor((combo - 1) / 3)), combo >= 3 ? 'Combo ×' + combo : 'Verdict juste');
           tombee = combat.coup(combo >= 3 ? 'Combo ×' + combo : null);
+          if (tombee) O.store.update((s) => { s.verdict.vagues = Math.max(s.verdict.vagues || 0, vague + 1); });
         } else {
           combo = 0;
           shield -= 1;

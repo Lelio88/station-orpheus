@@ -3,7 +3,8 @@
  * test de mémoire à la fin de chacun.
  *
  * Le test est un combat : chaque bonne réponse efface un peu la Rouille qui ronge le chapitre ;
- * elle tombe au seuil de réussite de la campagne.
+ * elle tombe au seuil de réussite de la campagne. Les défis du chapitre (ligne fautive, ordre, tri)
+ * sont mêlés aux questions, et comptent autant qu'elles.
  *
  * Progression : lire un chapitre (bouton « assimilé ») et réussir son test.
  * L'XP du test n'est versée en entier que si le score bat le meilleur score,
@@ -38,7 +39,8 @@
   function quiz(c, mount) {
     let i = 0;
     let good = 0;
-    let qs = O.util.shuffle(c.quiz);
+    const tirage = () => O.defis.glisser(O.util.shuffle(c.quiz), O.util.shuffle(O.defis.liste(c.id)));
+    let qs = tirage();
     let rates = [];
     let combat = null;
     const zone = h('div', { class: 'stack' });
@@ -55,17 +57,24 @@
         O.util.add(zone, 
           h('h3', null, 'Résultat : ' + good + ' / ' + qs.length),
           O.ui.vega(score >= 0.99 ? 'Fragment restauré intégralement. Passe au chapitre suivant.' : score >= seuil ? 'Test réussi. Relis l’explication de la question manquée : c’est elle que tu risques de rater le jour de l’examen.' : 'Relis les encadrés du chapitre puis retente le test : la mémoire se consolide en se trompant.'),
-          rates.length ? h('div', { class: 'stack' }, h('h4', null, 'À revoir'), h('ul', { class: 'prose' }, rates.map((q) => h('li', { html: O.util.rich(q.q + ' **Réponse :** ' + q.c[q.a] + '. ' + q.why) })))) : null,
-          h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { i = 0; good = 0; rates = []; qs = O.util.shuffle(c.quiz); combat = null; step(); } }, 'Refaire le test')));
+          rates.length ? h('div', { class: 'stack' }, h('h4', null, 'À revoir'), h('ul', { class: 'prose' }, rates.map((q) => h('li', { html: O.util.rich(q.q + ' **Réponse :** ' + (q.f ? O.defis.solution(q) : q.c[q.a]) + '. ' + q.why) })))) : null,
+          h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { i = 0; good = 0; rates = []; qs = tirage(); combat = null; step(); } }, 'Refaire le test')));
         return;
       }
       const q = qs[i];
+      const suite = (ok) => {
+        if (ok) { good += 1; combat.coup(); } else { rates.push(q); combat.riposte(); }
+        zone.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => { i += 1; step(); } }, i + 1 < qs.length ? 'Question suivante' : 'Voir le résultat')));
+      };
       O.util.add(zone, 
         h('span', { class: 'eyebrow' }, 'Question ' + (i + 1) + ' / ' + qs.length),
-        O.ui.mcq({ q: q.q, c: q.c, a: q.a, why: q.why, onAnswer: (ok) => {
-          if (ok) { good += 1; combat.coup(); } else { rates.push(q); combat.riposte(); }
-          zone.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => { i += 1; step(); } }, i + 1 < qs.length ? 'Question suivante' : 'Voir le résultat')));
-        } }));
+        q.f ? O.defi.carte(q, suite) : O.ui.mcq({ q: q.q, c: q.c, a: q.a, why: q.why, onAnswer: suite }));
+      if (i > 0) degager();
+    }
+    /** La consigne suivante ne doit pas rester cachée sous le bandeau de combat. */
+    function degager() {
+      const cache = combat.el.getBoundingClientRect().bottom + 12 - zone.getBoundingClientRect().top;
+      if (cache > 0) root.scrollBy(0, -cache);
     }
     step();
   }
